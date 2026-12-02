@@ -27,7 +27,7 @@ async function recargar(){const pr=[],av=[],vistas={},mapa={};
     if(!String(p.enunciado||'').trim())throw Err('enunciado vacio');
     const cor=normC(p.correcta);if(!mapa[tema])throw Err('tema desconocido '+tema);
     const id=p.id||await idP(tema,p.enunciado);if(vistas[id]){av.push(`${donde}: duplicada de ${vistas[id]} (se ignora)`);continue}vistas[id]=donde;
-    pr.push({id,tema,bloque:mapa[tema],pagina:p.pagina,enunciado:String(p.enunciado).trim(),opciones:ops.map(o=>String(o).trim()),correcta:cor,explicacion:p.explicacion||'',oficial:p.oficial?String(p.oficial):''})
+    pr.push({id,tema,bloque:mapa[tema],pagina:p.pagina,enunciado:String(p.enunciado).trim(),opciones:ops.map(o=>String(o).trim()),correcta:cor,explicacion:p.explicacion||'',oficial:p.oficial?String(p.oficial):'',nota:p.nota?String(p.nota):'',img:typeof p.img=='string'&&p.img.startsWith('data:image/')?p.img:''})
    }catch(e){av.push(`${donde}: ${e.message}`)}}}
  Z.pregs=pr;Z.avisos=av;Z.mapa=mapa}
 // ---------- historial: unión de los ficheros de todos los dispositivos
@@ -56,13 +56,13 @@ function aStart(b){const h=histPreg(),cfg=Z.config,tipo=b.tipo,solo=b.origen=='o
   lista=elegir(pool,n>0?n:pool.length,h)}
  if(!lista.length)throw Err('No hay preguntas para esa seleccion.');
  const qs=lista.map(prep),sid=crypto.randomUUID();SES.set(sid,{titulo,modo,qs,t0:Date.now()});
- return{sid,titulo,modo,limite,qs:qs.map(q=>({id:q.id,tema:q.tema,pagina:q.pagina,enunciado:q.enunciado,ops:q.ops,oficial:q.oficial}))}}
+ return{sid,titulo,modo,limite,qs:qs.map(q=>({id:q.id,tema:q.tema,pagina:q.pagina,enunciado:q.enunciado,ops:q.ops,oficial:q.oficial,nota:q.nota,img:q.img}))}}
 function aAnswer(b){const s=SES.get(b.sid);if(!s)throw Err('Sesion no encontrada');const q=s.qs[+b.i];return{cor:q.cor,explicacion:q.explicacion}}
 function resumen(s,i){const ex=Z.config.examen,n=s.aciertos+s.errores+s.blancos;return{i,fecha:s.fecha,tipo:s.tipo,modo:s.modo,n,aciertos:s.aciertos,errores:s.errores,blancos:s.blancos,minutos:s.minutos,nota:s.nota,pct:n?Math.round(1000*s.aciertos/n)/10:0,apto:s.nota>=ex.puntos_aprobado,detalle:!!(s.detalle&&s.detalle.length),reto:!!s.reto||/^Reto /.test(s.tipo||'')}}
 async function aFinish(b){const s=SES.get(b.sid);if(!s)throw Err('Sesion no encontrada');SES.delete(b.sid);const ex=Z.config.examen,rr=b.respuestas||[],k=Math.min(s.qs.length,rr.length),rs=s.qs.slice(0,k).map((p,i)=>[p,rr[i]]);
  const ac=rs.filter(([p,m])=>m!=null&&m==p.cor).length,er=rs.filter(([p,m])=>m!=null&&m!=p.cor).length,bl=rs.filter(([p,m])=>m==null).length,n=rs.length||1;
  const nota=+(Math.max(0,ac-er*ex.penalizacion_por_error)*ex.puntos_maximos/n).toFixed(2);
- const detalle=rs.map(([p,m])=>({id:p.id,tema:p.tema,pagina:p.pagina,enunciado:p.enunciado,ops:p.ops,cor:p.cor,marca:m??null,expl:p.explicacion,oficial:p.oficial||''}));
+ const detalle=rs.map(([p,m])=>({id:p.id,tema:p.tema,pagina:p.pagina,enunciado:p.enunciado,ops:p.ops,cor:p.cor,marca:m??null,expl:p.explicacion,oficial:p.oficial||'',nota:p.nota||'',img:p.img||''}));
  const ses={id:crypto.randomUUID(),fecha:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,19),tipo:s.titulo,modo:s.modo,aciertos:ac,errores:er,blancos:bl,nota,minutos:+((Date.now()-s.t0)/6e4).toFixed(1),detalle};
  Z.mine.sesiones.push(ses);await guardar();
  const por={};for(const[p,m]of rs){const d=por[p.tema]??={tema:p.tema,ac:0,er:0,bl:0};d[m==null?'bl':m==p.cor?'ac':'er']++}

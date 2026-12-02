@@ -67,6 +67,7 @@ input[type=number]{width:90px;padding:7px 10px;border-radius:9px;border:1px soli
 .timer.warn{color:var(--bad);border-color:var(--bad)}
 .qlayout{display:grid;grid-template-columns:1fr 230px;gap:18px;align-items:start}
 @media(max-width:900px){.qlayout{grid-template-columns:1fr}}
+.nota{margin:8px 0 0;padding:7px 11px;border-radius:8px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-size:13px;font-weight:600;line-height:1.4}.qimg{display:block;max-width:100%;margin:-8px 0 18px;border-radius:8px;border:1px solid var(--line,#e5e7eb);background:#fff}
 .sello{display:inline-flex;align-items:center;gap:6px;background:#dc2626;color:#fff;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px 4px 8px;border-radius:6px;transform:rotate(-2deg);box-shadow:0 2px 0 #991b1b, 0 0 0 2px #fecaca;animation:sello .35s ease-out}.sello small{font-weight:700;opacity:.9;letter-spacing:0;text-transform:none}@keyframes sello{0%{transform:scale(1.6) rotate(-8deg);opacity:0}70%{transform:scale(.95) rotate(-1deg);opacity:1}100%{transform:scale(1) rotate(-2deg)}}.chip small.of{color:#dc2626;font-weight:800}.anios{display:flex;flex-wrap:wrap;gap:8px}
 .qtext{font-size:19px;font-weight:600;line-height:1.45;margin:10px 0 20px}
 .opt{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;border:2px solid var(--bd);background:var(--card);border-radius:12px;padding:13px 16px;margin-bottom:10px}
@@ -300,7 +301,8 @@ function vQuiz(){
   return`<div class="qtop"><b>${esc(q.titulo)}</b><div class="bar"><i style="width:${100*hecho/q.qs.length}%"></i></div><span class="badge">${hecho}/${q.qs.length}</span><span class="timer" id="timer"></span></div>
   <div class="qlayout"><div class="card">
     <div class="row"><span class="badge">Pregunta ${q.i+1} de ${q.qs.length}</span><span class="badge tb" style="--c:${bcol(p.tema)}">${p.tema}</span>${p.pagina?`<span class="badge">pág. ${p.pagina}</span>`:''}${p.oficial?`<span class="sello" title="Pregunta oficial de examen: ${esc(p.oficial)}">🏛️ Pregunta de examen <small>${esc(p.oficial.replace(/\/\d+/g,''))}</small></span>`:''}<span class="sp"></span>${est&&(q.st||0)>=3?`<span class="fire">🔥 ${q.st} seguidas</span>`:''}</div>
-    <div class="qtext">${esc(p.enunciado)}</div>
+    ${p.nota?`<div class="nota">${esc(p.nota)}</div>`:''}
+    <div class="qtext">${esc(p.enunciado)}</div>${p.img?`<img class="qimg" src="${p.img}" alt="Figura de la pregunta">`:''}
     ${p.ops.map((o,j)=>`<button class="opt ${cls(j)}" ${est&&fb?'disabled':''} onclick="elegir(${j})"><span class="l">${L[j]}</span><span>${esc(o)}</span></button>`).join('')}
     ${est&&fb&&fb.explicacion?`<div class="expl">💡 ${expl(fb.explicacion)}</div>`:''}
     <div class="row" style="margin-top:20px"><button class="btn" ${q.i?'':'disabled'} onclick="ir(${q.i-1})">← Anterior</button>
@@ -356,7 +358,7 @@ function renderRev(){
   $('#rf').innerHTML=[['all','Todas'],['ko','Errores'],['bl','En blanco'],['ok','Aciertos']].map(([k,t])=>`<button class="chip ${f===k?'on':''}" onclick="S.rf='${k}';renderRev()">${t} <small>${cnt[k]}</small></button>`).join('');
   $('#rev').innerHTML=det.map((d,i)=>({d,i})).filter(({d})=>f==='all'||estado(d)===f).map(({d,i})=>`<div class="rev ${estado(d)}">
    <div class="row"><span class="badge">#${i+1}</span><span class="badge tb" style="--c:${bcol(d.tema)}">${d.tema}${d.pagina?' · pág. '+d.pagina:''}</span>${d.oficial?`<span class="sello" style="animation:none">🏛️ Examen <small>${esc(d.oficial)}</small></span>`:''}</div>
-   <div style="font-weight:600;margin:8px 0">${esc(d.enunciado)}</div>
+   ${d.nota?`<div class="nota">${esc(d.nota)}</div>`:''}<div style="font-weight:600;margin:8px 0">${esc(d.enunciado)}</div>${d.img?`<img class="qimg" src="${d.img}" alt="Figura de la pregunta">`:''}
    ${d.ops.map((o,j)=>`<div class="o ${j===d.cor?'c':j===d.marca?'w':''}">${L[j]}) ${esc(o)}${j===d.cor?' ✓':j===d.marca?' ✗ tu respuesta':''}</div>`).join('')}
    ${d.marca==null?'<div style="color:var(--mid);margin-top:6px;font-size:13px">Sin responder</div>':''}
    ${d.expl?`<div class="expl" style="margin-top:10px">💡 ${expl(d.expl)}</div>`:''}</div>`).join('')||'<div class="empty">Nada que mostrar con este filtro.</div>';
