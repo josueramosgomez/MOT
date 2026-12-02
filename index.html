@@ -67,6 +67,7 @@ input[type=number]{width:90px;padding:7px 10px;border-radius:9px;border:1px soli
 .timer.warn{color:var(--bad);border-color:var(--bad)}
 .qlayout{display:grid;grid-template-columns:1fr 230px;gap:18px;align-items:start}
 @media(max-width:900px){.qlayout{grid-template-columns:1fr}}
+.sello{display:inline-flex;align-items:center;gap:6px;background:#dc2626;color:#fff;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px 4px 8px;border-radius:6px;transform:rotate(-2deg);box-shadow:0 2px 0 #991b1b, 0 0 0 2px #fecaca;animation:sello .35s ease-out}.sello small{font-weight:700;opacity:.9;letter-spacing:0;text-transform:none}@keyframes sello{0%{transform:scale(1.6) rotate(-8deg);opacity:0}70%{transform:scale(.95) rotate(-1deg);opacity:1}100%{transform:scale(1) rotate(-2deg)}}.chip small.of{color:#dc2626;font-weight:800}.anios{display:flex;flex-wrap:wrap;gap:8px}
 .qtext{font-size:19px;font-weight:600;line-height:1.45;margin:10px 0 20px}
 .opt{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;border:2px solid var(--bd);background:var(--card);border-radius:12px;padding:13px 16px;margin-bottom:10px}
 .opt:hover:not(:disabled){border-color:var(--ac2)}.opt .l{flex:none;width:28px;height:28px;border-radius:8px;background:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px}
@@ -159,7 +160,7 @@ const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floo
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
 if(matchMedia('(prefers-color-scheme:dark)').matches)document.body.classList.add('dk');
 
-const S={view:'panel',nt:{tipo:'temas',modo:'estudio',n:20,sel:new Set()},q:null,res:null,ck:'pct',rf:'all'};
+const S={view:'panel',nt:{tipo:'temas',modo:'estudio',n:20,sel:new Set(),origen:'todas',anio:null},q:null,res:null,ck:'pct',rf:'all'};
 
 function go(v,arg){
   if(S.q&&v!=='quiz'&&!confirm('Hay un test en curso. ¿Abandonarlo sin guardar?'))return;
@@ -253,22 +254,24 @@ function practicar(t){S.nt.tipo='temas';S.nt.sel=new Set([t]);go('nuevo')}
 /* ---------- nuevo test ---------- */
 async function vNuevo(){
   const info=await api('info');S.info=info;const nt=S.nt;$('#foot').textContent=`${info.total} preguntas en el banco`;
-  const tipos=[['temas','Por temas','Elige temas o bloques','📚','#2563eb'],['aleatorio','Aleatorio','Todo el banco, priorizando fallos','🎲','#7c3aed'],['simulacro','Simulacro oficial',`${Object.values(info.bloques).reduce((a,b)=>a+b.preguntas_examen,0)} preguntas · ${info.examen.minutos} min · penaliza`,'🏛️','#dc2626'],['falladas','Mis falladas',`${info.falladas} pendientes`,'🩹','#ea580c']];
-  const con=info.temas.filter(t=>t.n);
-  const pool=nt.tipo==='temas'?con.filter(t=>nt.sel.has(t.t)).reduce((a,t)=>a+t.n,0):nt.tipo==='aleatorio'?info.total:nt.tipo==='falladas'?info.falladas:null;
-  const nn=nt.tipo==='simulacro'?null:Math.min(nt.n||pool,pool);
+  const tipos=[['temas','Por temas','Elige temas o bloques','📚','#2563eb'],['aleatorio','Aleatorio','Todo el banco, priorizando fallos','🎲','#7c3aed'],['simulacro','Simulacro oficial',`${Object.values(info.bloques).reduce((a,b)=>a+b.preguntas_examen,0)} preguntas · ${info.examen.minutos} min · penaliza`,'🏛️','#dc2626'],['falladas','Mis falladas',`${info.falladas} pendientes`,'🩹','#ea580c'],['anio','Examen real',info.oficiales?`${Object.keys(info.anios).length} convocatorias, como el día del examen`:'sube OFICIALES.json','📜','#b91c1c']];
+  const so=nt.origen==='oficiales',cn=t=>so?t.of:t.n,con=info.temas.filter(t=>cn(t));
+  const pool=nt.tipo==='temas'?con.filter(t=>nt.sel.has(t.t)).reduce((a,t)=>a+cn(t),0):nt.tipo==='aleatorio'?(so?info.oficiales:info.total):nt.tipo==='falladas'?info.falladas:nt.tipo==='anio'?(nt.anio?info.anios[nt.anio]:0):null;
+  const nn=nt.tipo==='simulacro'?null:nt.tipo==='anio'?pool:Math.min(nt.n||pool,pool);
   const ok=nt.tipo==='simulacro'?info.total>0:pool>0;
   return`<h1>Nuevo test</h1><p class="sub">Configura tu sesión y empieza.</p>
   <div class="card">
-   <div class="opt-type">${tipos.map(([k,a,b,e,c])=>`<button class="type ${nt.tipo===k?'on':''}" style="--c:${c}" ${k==='falladas'&&!info.falladas?'disabled':''} onclick="S.nt.tipo='${k}';render()"><span class="em">${e}</span><b>${a}</b><span>${b}</span></button>`).join('')}</div>
+   <div class="opt-type">${tipos.map(([k,a,b,e,c])=>`<button class="type ${nt.tipo===k?'on':''}" style="--c:${c}" ${(k==='falladas'&&!info.falladas)||(k==='anio'&&!info.oficiales)?'disabled':''} onclick="S.nt.tipo='${k}';render()"><span class="em">${e}</span><b>${a}</b><span>${b}</span></button>`).join('')}</div>
+   ${info.oficiales&&nt.tipo!=='anio'?`<label class="lb">Origen de las preguntas</label><div class="seg"><button class="${so?'':'on'}" onclick="S.nt.origen='todas';render()">Todas <small>(las de examen salen mezcladas y marcadas)</small></button><button class="${so?'on':''}" onclick="S.nt.origen='oficiales';render()">🏛️ Solo de examen <small>${info.oficiales}</small></button></div>`:''}
+   ${nt.tipo==='anio'?`<label class="lb">Convocatoria</label><div class="anios">${Object.keys(info.anios).sort().reverse().map(y=>`<button class="chip ${nt.anio===y?'on':''}" onclick="S.nt.anio='${y}';render()">📜 ${y} <small>${info.anios[y]} preg.</small></button>`).join('')}</div><p class="sub mt">Las preguntas de ese examen en su orden original, en modo examen, con tiempo proporcional (3 h por cada 100) y penalización. Faltan las que tenían figura o respuesta dudosa.</p>`:''}
    ${nt.tipo==='temas'?`<label class="lb">Bloques</label><div class="row">${Object.entries(info.bloques).map(([k,b])=>{const ts=con.filter(t=>t.bloque===k);const on=ts.length&&ts.every(t=>nt.sel.has(t.t));
-      return`<button class="chip bqc ${on?'on':''}" style="--c:${BC[k]}" ${ts.length?'':'disabled'} onclick="selBloque('${k}')">${esc(b.nombre)} <small>${b.n}</small></button>`}).join('')}
+      return`<button class="chip bqc ${on?'on':''}" style="--c:${BC[k]}" ${ts.length?'':'disabled'} onclick="selBloque('${k}')">${esc(b.nombre)} <small>${so?ts.reduce((a,t)=>a+t.of,0):b.n}</small></button>`}).join('')}
       <button class="chip" onclick="S.nt.sel=new Set();render()">Limpiar</button></div>
-     <label class="lb">Temas con preguntas</label><div class="row">${con.length?con.map(t=>`<button class="chip bqc ${nt.sel.has(t.t)?'on':''}" style="--c:${BC[t.bloque]}" onclick="selTema('${t.t}')">${t.t} <small>${t.n}</small></button>`).join(''):'<span class="bad">No hay preguntas en la carpeta banco/.</span>'}</div>`:''}
-   ${nt.tipo!=='simulacro'?`<label class="lb">Modo</label><div class="seg"><button class="${nt.modo==='estudio'?'on':''}" onclick="S.nt.modo='estudio';render()">Estudio · feedback al instante</button><button class="${nt.modo==='examen'?'on':''}" onclick="S.nt.modo='examen';render()">Examen · corrige al final</button></div>
+     <label class="lb">Temas con preguntas</label><div class="row">${con.length?con.map(t=>`<button class="chip bqc ${nt.sel.has(t.t)?'on':''}" style="--c:${BC[t.bloque]}" onclick="selTema('${t.t}')">${t.t} ${so?'':`<small>${t.n}</small>`}${t.of?`<small class="of" title="${t.of} preguntas de examen">🏛️${t.of}</small>`:''}</button>`).join(''):'<span class="bad">No hay preguntas en la carpeta banco/.</span>'}</div>`:''}
+   ${nt.tipo!=='simulacro'&&nt.tipo!=='anio'?`<label class="lb">Modo</label><div class="seg"><button class="${nt.modo==='estudio'?'on':''}" onclick="S.nt.modo='estudio';render()">Estudio · feedback al instante</button><button class="${nt.modo==='examen'?'on':''}" onclick="S.nt.modo='examen';render()">Examen · corrige al final</button></div>
     <label class="lb">Número de preguntas</label><div class="row">${[10,20,40,0].map(n=>`<button class="chip ${nt.n===n?'on':''}" onclick="S.nt.n=${n};render()">${n||'Todas'}</button>`).join('')}
      <input type="number" min="1" placeholder="otro" onchange="S.nt.n=+this.value||20;render()"></div>`:
-    `<p class="sub mt">Reparto oficial por bloques, con límite de tiempo y penalización de ${(info.examen.penalizacion_por_error).toFixed(2)} por error. Las respuestas se corrigen al terminar.</p>`}
+    nt.tipo==='anio'?'':`<p class="sub mt">Reparto oficial por bloques, con límite de tiempo y penalización de ${(info.examen.penalizacion_por_error).toFixed(2)} por error. Las respuestas se corrigen al terminar.</p>`}
    <div class="row" style="margin-top:28px"><button class="btn pri big" ${ok?'':'disabled'} onclick="empezar()">Empezar${nn?` · ${nn} preguntas`:''}</button>
     ${nt.tipo==='temas'&&!nt.sel.size?'<span style="color:var(--mut)">Selecciona al menos un tema</span>':''}</div>
   </div>`;
@@ -277,7 +280,7 @@ function selTema(t){const s=S.nt.sel;s.has(t)?s.delete(t):s.add(t);render()}
 function selBloque(b){const ts=S.info.temas.filter(t=>t.bloque===b&&t.n),s=S.nt.sel;const all=ts.every(t=>s.has(t.t));ts.forEach(t=>all?s.delete(t.t):s.add(t.t));render()}
 async function empezar(){
   const nt=S.nt;
-  try{const r=await api('start',{tipo:nt.tipo,modo:nt.modo,n:nt.n,seleccion:[...nt.sel]});
+  try{const r=await api('start',{tipo:nt.tipo,modo:nt.modo,n:nt.n,seleccion:[...nt.sel],origen:nt.origen,anio:nt.anio});
     S.q={...r,i:0,resp:Array(r.qs.length).fill(null),fb:{},t0:Date.now()};go('quiz')}catch(e){toast(e.message)}
 }
 
@@ -296,7 +299,7 @@ function vQuiz(){
   const cls=j=>{if(est&&fb)return j===fb.cor?'ok':j===m?'ko':'dim';return j===m?'sel':''};
   return`<div class="qtop"><b>${esc(q.titulo)}</b><div class="bar"><i style="width:${100*hecho/q.qs.length}%"></i></div><span class="badge">${hecho}/${q.qs.length}</span><span class="timer" id="timer"></span></div>
   <div class="qlayout"><div class="card">
-    <div class="row"><span class="badge">Pregunta ${q.i+1} de ${q.qs.length}</span><span class="badge tb" style="--c:${bcol(p.tema)}">${p.tema}</span>${p.pagina?`<span class="badge">pág. ${p.pagina}</span>`:''}<span class="sp"></span>${est&&(q.st||0)>=3?`<span class="fire">🔥 ${q.st} seguidas</span>`:''}</div>
+    <div class="row"><span class="badge">Pregunta ${q.i+1} de ${q.qs.length}</span><span class="badge tb" style="--c:${bcol(p.tema)}">${p.tema}</span>${p.pagina?`<span class="badge">pág. ${p.pagina}</span>`:''}${p.oficial?`<span class="sello" title="Pregunta oficial de examen: ${esc(p.oficial)}">🏛️ Pregunta de examen <small>${esc(p.oficial.replace(/\/\d+/g,''))}</small></span>`:''}<span class="sp"></span>${est&&(q.st||0)>=3?`<span class="fire">🔥 ${q.st} seguidas</span>`:''}</div>
     <div class="qtext">${esc(p.enunciado)}</div>
     ${p.ops.map((o,j)=>`<button class="opt ${cls(j)}" ${est&&fb?'disabled':''} onclick="elegir(${j})"><span class="l">${L[j]}</span><span>${esc(o)}</span></button>`).join('')}
     ${est&&fb&&fb.explicacion?`<div class="expl">💡 ${expl(fb.explicacion)}</div>`:''}
@@ -352,7 +355,7 @@ function renderRev(){
   if(!det.length){$('#rev').innerHTML='<div class="empty card">Este intento viene del historial antiguo (sin detalle de preguntas).</div>';return}
   $('#rf').innerHTML=[['all','Todas'],['ko','Errores'],['bl','En blanco'],['ok','Aciertos']].map(([k,t])=>`<button class="chip ${f===k?'on':''}" onclick="S.rf='${k}';renderRev()">${t} <small>${cnt[k]}</small></button>`).join('');
   $('#rev').innerHTML=det.map((d,i)=>({d,i})).filter(({d})=>f==='all'||estado(d)===f).map(({d,i})=>`<div class="rev ${estado(d)}">
-   <div class="row"><span class="badge">#${i+1}</span><span class="badge tb" style="--c:${bcol(d.tema)}">${d.tema}${d.pagina?' · pág. '+d.pagina:''}</span></div>
+   <div class="row"><span class="badge">#${i+1}</span><span class="badge tb" style="--c:${bcol(d.tema)}">${d.tema}${d.pagina?' · pág. '+d.pagina:''}</span>${d.oficial?`<span class="sello" style="animation:none">🏛️ Examen <small>${esc(d.oficial)}</small></span>`:''}</div>
    <div style="font-weight:600;margin:8px 0">${esc(d.enunciado)}</div>
    ${d.ops.map((o,j)=>`<div class="o ${j===d.cor?'c':j===d.marca?'w':''}">${L[j]}) ${esc(o)}${j===d.cor?' ✓':j===d.marca?' ✗ tu respuesta':''}</div>`).join('')}
    ${d.marca==null?'<div style="color:var(--mid);margin-top:6px;font-size:13px">Sin responder</div>':''}

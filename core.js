@@ -27,7 +27,7 @@ async function recargar(){const pr=[],av=[],vistas={},mapa={};
     if(!String(p.enunciado||'').trim())throw Err('enunciado vacio');
     const cor=normC(p.correcta);if(!mapa[tema])throw Err('tema desconocido '+tema);
     const id=p.id||await idP(tema,p.enunciado);if(vistas[id]){av.push(`${donde}: duplicada de ${vistas[id]} (se ignora)`);continue}vistas[id]=donde;
-    pr.push({id,tema,bloque:mapa[tema],pagina:p.pagina,enunciado:String(p.enunciado).trim(),opciones:ops.map(o=>String(o).trim()),correcta:cor,explicacion:p.explicacion||''})
+    pr.push({id,tema,bloque:mapa[tema],pagina:p.pagina,enunciado:String(p.enunciado).trim(),opciones:ops.map(o=>String(o).trim()),correcta:cor,explicacion:p.explicacion||'',oficial:p.oficial?String(p.oficial):''})
    }catch(e){av.push(`${donde}: ${e.message}`)}}}
  Z.pregs=pr;Z.avisos=av;Z.mapa=mapa}
 // ---------- historial: unión de los ficheros de todos los dispositivos
@@ -42,23 +42,27 @@ function elegir(pool,n,h){const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Mat
  while(res.length<n&&rest.length){let r=Math.random()*rest.reduce((s,p)=>s+w(p),0),i=0;for(;i<rest.length-1;i++){r-=w(rest[i]);if(r<=0)break}res.push(rest.splice(i,1)[0])}return res}
 const prep=p=>{const o=[0,1,2,3].sort(()=>Math.random()-.5);return{...p,ops:o.map(i=>p.opciones[i]),cor:o.indexOf(p.correcta)}};
 // ---------- API (mismos formatos que app.py)
-function aInfo(){const cont={},h=histPreg();Z.pregs.forEach(p=>cont[p.tema]=(cont[p.tema]||0)+1);const bloques={};
+const anios=p=>[...new Set((p.oficial||'').split('·').map(r=>r.trim().split('/')[0]).filter(Boolean))];
+function aInfo(){const cont={},cof={},yrs={},h=histPreg();Z.pregs.forEach(p=>{cont[p.tema]=(cont[p.tema]||0)+1;if(p.oficial){cof[p.tema]=(cof[p.tema]||0)+1;anios(p).forEach(y=>yrs[y]=(yrs[y]||0)+1)}});const bloques={};
  for(const[b,d]of Object.entries(Z.config.bloques))bloques[b]={...d,n:Z.pregs.filter(p=>p.bloque==b).length};
- return{total:Z.pregs.length,bloques,examen:Z.config.examen,avisos:Z.avisos,temas:Object.entries(Z.mapa).sort((x,y)=>cmp(x[0],y[0])).map(([t,b])=>({t,bloque:b,n:cont[t]||0})),falladas:Z.pregs.filter(p=>h[p.id]?.ultimo=='fallo').length}}
-function aStart(b){const h=histPreg(),cfg=Z.config,tipo=b.tipo;let modo=b.modo||'estudio',titulo,lista=[],limite=null;const n=parseInt(b.n)||20;
- if(tipo=='simulacro'){modo='examen';titulo='Simulacro oficial';limite=cfg.examen.minutos*60;for(const[blq,d]of Object.entries(cfg.bloques))lista.push(...elegir(Z.pregs.filter(p=>p.bloque==blq),d.preguntas_examen,h))}
+ return{total:Z.pregs.length,oficiales:Z.pregs.filter(p=>p.oficial).length,anios:yrs,bloques,examen:Z.config.examen,avisos:Z.avisos,temas:Object.entries(Z.mapa).sort((x,y)=>cmp(x[0],y[0])).map(([t,b])=>({t,bloque:b,n:cont[t]||0,of:cof[t]||0})),falladas:Z.pregs.filter(p=>h[p.id]?.ultimo=='fallo').length}}
+function aStart(b){const h=histPreg(),cfg=Z.config,tipo=b.tipo,solo=b.origen=='oficiales',OF=p=>!solo||!!p.oficial;let modo=b.modo||'estudio',titulo,lista=[],limite=null;const n=parseInt(b.n)||20;
+ if(tipo=='anio'){const y=String(b.anio),num=p=>{const r=(p.oficial||'').split('·').map(x=>x.trim()).find(x=>x.split('/')[0]==y);return r?+r.split('/')[1]:null};
+  lista=Z.pregs.filter(p=>num(p)!=null).sort((a,c)=>num(a)-num(c));modo='examen';titulo='Examen real '+y;limite=Math.round(cfg.examen.minutos*60*lista.length/100)}
+ else if(tipo=='simulacro'){modo='examen';titulo=solo?'Simulacro solo con preguntas de examen':'Simulacro oficial';limite=cfg.examen.minutos*60;for(const[blq,d]of Object.entries(cfg.bloques))lista.push(...elegir(Z.pregs.filter(p=>p.bloque==blq&&OF(p)),d.preguntas_examen,h))}
  else{let pool;if(tipo=='aleatorio'){pool=Z.pregs;titulo='Aleatorias'}else if(tipo=='falladas'){pool=Z.pregs.filter(p=>h[p.id]?.ultimo=='fallo');titulo='Falladas'}
   else{const sel=new Set((b.seleccion||[]).map(codTema));pool=Z.pregs.filter(p=>sel.has(p.tema));titulo=sel.size>0&&sel.size<=3?'Tema '+[...sel].sort().join(', '):sel.size+' temas'}
+  pool=pool.filter(OF);if(solo)titulo='🏛️ '+titulo+' · solo de examen';
   lista=elegir(pool,n>0?n:pool.length,h)}
  if(!lista.length)throw Err('No hay preguntas para esa seleccion.');
  const qs=lista.map(prep),sid=crypto.randomUUID();SES.set(sid,{titulo,modo,qs,t0:Date.now()});
- return{sid,titulo,modo,limite,qs:qs.map(q=>({id:q.id,tema:q.tema,pagina:q.pagina,enunciado:q.enunciado,ops:q.ops}))}}
+ return{sid,titulo,modo,limite,qs:qs.map(q=>({id:q.id,tema:q.tema,pagina:q.pagina,enunciado:q.enunciado,ops:q.ops,oficial:q.oficial}))}}
 function aAnswer(b){const s=SES.get(b.sid);if(!s)throw Err('Sesion no encontrada');const q=s.qs[+b.i];return{cor:q.cor,explicacion:q.explicacion}}
 function resumen(s,i){const ex=Z.config.examen,n=s.aciertos+s.errores+s.blancos;return{i,fecha:s.fecha,tipo:s.tipo,modo:s.modo,n,aciertos:s.aciertos,errores:s.errores,blancos:s.blancos,minutos:s.minutos,nota:s.nota,pct:n?Math.round(1000*s.aciertos/n)/10:0,apto:s.nota>=ex.puntos_aprobado,detalle:!!(s.detalle&&s.detalle.length),reto:!!s.reto||/^Reto /.test(s.tipo||'')}}
 async function aFinish(b){const s=SES.get(b.sid);if(!s)throw Err('Sesion no encontrada');SES.delete(b.sid);const ex=Z.config.examen,rr=b.respuestas||[],k=Math.min(s.qs.length,rr.length),rs=s.qs.slice(0,k).map((p,i)=>[p,rr[i]]);
  const ac=rs.filter(([p,m])=>m!=null&&m==p.cor).length,er=rs.filter(([p,m])=>m!=null&&m!=p.cor).length,bl=rs.filter(([p,m])=>m==null).length,n=rs.length||1;
  const nota=+(Math.max(0,ac-er*ex.penalizacion_por_error)*ex.puntos_maximos/n).toFixed(2);
- const detalle=rs.map(([p,m])=>({id:p.id,tema:p.tema,pagina:p.pagina,enunciado:p.enunciado,ops:p.ops,cor:p.cor,marca:m??null,expl:p.explicacion}));
+ const detalle=rs.map(([p,m])=>({id:p.id,tema:p.tema,pagina:p.pagina,enunciado:p.enunciado,ops:p.ops,cor:p.cor,marca:m??null,expl:p.explicacion,oficial:p.oficial||''}));
  const ses={id:crypto.randomUUID(),fecha:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,19),tipo:s.titulo,modo:s.modo,aciertos:ac,errores:er,blancos:bl,nota,minutos:+((Date.now()-s.t0)/6e4).toFixed(1),detalle};
  Z.mine.sesiones.push(ses);await guardar();
  const por={};for(const[p,m]of rs){const d=por[p.tema]??={tema:p.tema,ac:0,er:0,bl:0};d[m==null?'bl':m==p.cor?'ac':'er']++}
