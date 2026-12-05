@@ -66,7 +66,7 @@ p.t{margin:.75em 0;line-height:1.65}
 .modo button b{display:block;font-size:1.08em;color:var(--c)}.modo button small{color:var(--mut)}@media(max-width:600px){.modo{grid-template-columns:1fr}}
 .lnk{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:13px;padding:4px}
 /* planning */
-.meses{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}.meta{border:2px solid #7c3aed55;background:linear-gradient(135deg,#7c3aed0d,#14b8a60d)}.meta input[type=date]{font-size:16px;padding:6px 8px}.chips{display:flex;gap:6px;flex-wrap:wrap}.adel{margin-top:8px}.adel summary{cursor:pointer;padding:6px 0}.mes h3{margin:0 0 8px;font-size:15px}.mes h3::first-letter{text-transform:uppercase}
+.meses{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}.meta{border:2px solid #7c3aed55;background:linear-gradient(135deg,#7c3aed0d,#14b8a60d)}.meta input[type=date]{font-size:16px;padding:6px 8px}.chips{display:flex;gap:6px;flex-wrap:wrap}.adel{margin-top:8px}.adel summary{cursor:pointer;padding:6px 0}.sec{position:relative;border-radius:10px;margin:0 -8px;padding:1px 8px;transition:background .15s;cursor:pointer}.sec:hover{background:#7c3aed08}.sec.sel{background:#7c3aed12;outline:2px solid #7c3aed55}.sec .iab{display:none;position:absolute;right:6px;bottom:-14px;z-index:5;background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;box-shadow:0 4px 14px #7c3aed55;cursor:pointer}.sec.sel .iab{display:block}.sec.sel{margin-bottom:22px}.iasv{margin:6px 0 10px;border:1px solid #7c3aed44;border-radius:10px;padding:6px 10px;background:#7c3aed0a}.iasv summary{cursor:pointer;font-weight:700;color:#7c3aed;font-size:13px}#iapanel{position:fixed;right:16px;bottom:16px;top:16px;width:min(440px,calc(100vw - 32px));background:var(--card,#fff);border:1px solid var(--bd);border-radius:16px;box-shadow:0 20px 60px #0004;z-index:1000;display:flex;flex-direction:column;overflow:hidden}@media(max-width:700px){#iapanel{left:0;right:0;bottom:0;top:12vh;width:auto;border-radius:16px 16px 0 0}}.iah{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--bd);background:linear-gradient(135deg,#7c3aed14,#14b8a614)}.iah small{color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}.iab2{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}.iaq{font-size:13px;color:var(--mut);border:1px dashed var(--bd);border-radius:10px;padding:6px 10px}.iaq summary{cursor:pointer;font-weight:700}.iamsg{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.5}.iamsg p{margin:4px 0}.iamsg ul,.iamsg ol{margin:4px 0;padding-left:20px}.iamsg.yo{align-self:flex-end;background:#7c3aed;color:#fff;max-width:85%}.iamsg.err{background:#fee2e2;color:#991b1b}.iaf{display:flex;gap:8px;padding:10px 12px 4px;border-top:1px solid var(--bd)}.iaf textarea{flex:1;resize:none;font:inherit;border:1px solid var(--bd);border-radius:10px;padding:8px;background:var(--card);color:inherit}.iacomp{display:block;padding:0 12px 10px;font-size:12px;color:var(--mut)}.iadots i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:#7c3aed;animation:iad 1s infinite}.iadots i:nth-child(2){animation-delay:.15s}.iadots i:nth-child(3){animation-delay:.3s}@keyframes iad{0%,80%,100%{opacity:.25}40%{opacity:1}}.mapl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}.mapl li{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:8px;cursor:pointer;font-size:14px}.mapl li:hover{background:var(--bg)}.mapl li span{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:1.5px solid var(--bd);color:var(--mut)}.mapl li.ok span{background:#16a34a;border-color:#16a34a;color:#fff}.mapl li.yo{background:#7c3aed14;font-weight:700}.mapl li small{color:#7c3aed}.mes h3{margin:0 0 8px;font-size:15px}.mes h3::first-letter{text-transform:uppercase}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal .dh{font-size:11px;font-weight:800;color:var(--mut);text-align:center}
 .cd{min-height:48px;border-radius:8px;border:1px solid var(--bd);background:var(--card);padding:3px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;color:var(--tx);font:inherit}
 .cd b{font-size:13px}.cd small{font-size:10px;line-height:1.1;color:var(--mut)}.cd small.fe{color:#dc2626;font-weight:700}
@@ -261,13 +261,6 @@ function home(){katexOn();const T=temario(),S0=estado(),{due,nw}=pendientes(S0),
  <div class=card>${ring}<small>Meta de hoy</small><div class=big2>${S0.hoy}<small style="font-size:14px;color:var(--mut)"> / ${meta} XP</small></div><small style="color:var(--mut)">${pm>=1?'¡cumplida! 🎉':'≈ '+Math.max(1,Math.round((meta-S0.hoy)/6))+' min más'}</small></div>
  <div class=card><small>Nivel ${L.n}</small><div class=big2>${S0.xp} XP</div><div class=xpb style="margin-top:6px"><i style="width:${100*L.de/L.need}%"></i></div><small style="color:var(--mut)">${L.need-L.de} XP para el nivel ${L.n+1}</small></div>
 </div>
-<div class=card><div class=row><h2 style="margin:0">🗺️ Misión de hoy</h2><span class=sp></span><button class=btn onclick="EST.plan()">📅 Ver calendario</button></div>
-<div style="margin:12px 0 16px">${planHoy()}</div><div class=row style="margin-bottom:4px"><b>🧠 Además, para fijarlo</b></div><ul class=mis>
- <li class="${pend?'':'ok'}"><span class=st>${pend?1:'✓'}</span><span class=tx2 style="flex:1"><b>Repasa tus tarjetas</b><br><small style="color:var(--mut)">${pend?`${due.length} repasos + ${nw.length} nuevas · ~${Math.max(1,Math.round(pend/5))} min`:'nada pendiente ahora mismo'}</small></span>${pend?`<button class="btn pri" onclick="EST.cola(15)">Repasar</button>`:''}</li>
- <li class="${parteHoy?'ok':''}"><span class=st>${parteHoy?'✓':2}</span><span class=tx2 style="flex:1"><b>${sig?`📖 Teoría: ${esc(sig.tema)} · ${esc(sig.titulo)}`:'Toda la teoría leída'}</b><br><small style="color:var(--mut)">${sig?`${sig.pildoras.length} píldoras${sig.estrella?' · <span class=star>★ muy preguntado</span>':''}`:'¡bien! sigue con la práctica'}</small></span>${sig?`<button class="btn ${pend?'':'pri'}" onclick="EST.parte('${sig.tema}','${sig.id}','teo')">Leer</button>`:''}</li>
- ${sp2?`<li class="${praHoy?'ok':''}"><span class=st>${praHoy?'✓':'+'}</span><span class=tx2 style="flex:1"><b>🧠 Práctica: ${esc(sp2.tema)} · ${esc(sp2.titulo)}</b><br><small style="color:var(--mut)">recuerda, tarjetas y reto · ya has leído su teoría</small></span><button class=btn onclick="EST.parte('${sp2.tema}','${sp2.id}','pra')">Practicar</button></li>`:''}
- <li class="${relHoy?'ok':''}"><span class=st>${relHoy?'✓':3}</span><span class=tx2 style="flex:1"><b>⚡ Relámpago de 60 segundos</b><br><small style="color:var(--mut)">verdadero o falso a toda velocidad${S0.best?` · récord ${S0.best}`:''}</small></span><button class=btn onclick="EST.relampago()">Jugar</button></li>
-</ul></div>
 ${T.length?T.map(t=>{const r=resT(t,S0);
  return`<div class=card><div class=row><b style="font-size:1.05em">${esc(t.tema)}</b><span>${esc(t.titulo)}</span><span class=sp></span><span class="pill ${r.teo>=1?'gn':'vi'}">${t.partes.filter(p=>teoP(p,S0)>=1).length}/${t.partes.length} partes leídas</span></div>
  <div style="margin:10px 0 2px">${t.partes.map((p,i)=>`<span class="pd ${estP(p,S0)}" title="${esc(p.titulo)}">${estP(p,S0)=='ok'?'✓':i+1}</span>`).join('')}</div>${linea(r)}
@@ -280,6 +273,7 @@ ${T.length?T.map(t=>{const r=resT(t,S0);
  <label>Letra <select id=fs onchange="EST.cfg()">${[['15','Pequeña'],['17','Normal'],['19','Grande'],['21','Muy grande']].map(([v,n])=>`<option value=${v} ${String(c.fs||17)==v?'selected':''}>${n}</option>`).join('')}</select></label></div>
  <p class=sub style="margin:10px 0 0">${cs.length} tarjetas en total. Con fecha de examen, ningún repaso se programa más allá de la mitad del tiempo que queda.</p>
  ${archivos()}
+ <div class="card mt" style="background:var(--bg);margin:10px 0 0"><b>🤖 Explicaciones con IA (Gemini, gratis)</b><p class=sub style="margin:4px 0 8px">Toca cualquier sección de una píldora y pulsa «🤖 Explícamelo». Usa tu clave gratuita de <a href="https://aistudio.google.com/apikey" target=_blank rel=noopener>Google AI Studio</a>, creada en un proyecto <b>sin facturación</b>: así nunca te cobran; si llegas al límite (≈ 500 preguntas al día) solo deja de responder hasta mañana. La clave se guarda solo en este dispositivo.</p>${iaKey()?`<div class=row><span class="pill gn">🔑 Clave guardada ···${esc(iaKey().slice(-4))}</span><button class=btn onclick="EST.iaPrueba()">Probar</button><button class=btn onclick="EST.iaQuitaKey()">Quitar</button></div>`:`<div class=row><input id=iakey2 type=password placeholder="Pega aquí tu clave (AIza…)" style="flex:1;min-width:220px"><button class="btn pri" onclick="EST.iaGuardaKey()">Guardar clave</button></div>`}</div>
  <div class=row style="margin-top:8px"><button class=btn onclick="EST.foco(15)">🍅 Bloque de foco 15 min</button><button class=btn onclick="EST.foco(25)">🍅 25 min</button></div></details></div>`}
 
 function vTema(){katexOn();const t=tema(ST.t);if(!t)return home();const S0=estado(),tot=t.partes.reduce((a,p)=>a+p.examen,0);
@@ -300,10 +294,16 @@ function vTema(){katexOn();const t=tema(ST.t);if(!t)return home();const S0=estad
 
 const PASOS=[['🎯','Calienta'],['📖','Aprende'],['🧠','Recuerda'],['🃏','Tarjetas'],['🏆','Reto']];
 function verPl(P){const S0=estado();if(!visto(P,S0,ST.k))apunta({pl:tk(P),k:ST.k})}
+/* Mapa del tema dentro de un apartado: % leído y todos los apartados con su check */
+function mapaTema(t,actual){const T=tema(t);if(!T)return'';const S0=estado(),N=T.partes.length,lei=T.partes.map(p=>teoP(p,S0)>=1),n=lei.filter(Boolean).length,pc=Math.round(100*n/(N||1));
+ return`<details class="card mapa" style="padding:10px 14px;margin:8px 0" ${N<=12?'open':''}><summary style="cursor:pointer;list-style:none"><div class=row style="gap:10px"><b>📍 ${esc(t)}: llevas leído el ${pc}% del tema</b><span class=sp></span><small style="color:var(--mut)">${n} de ${N} apartados</small></div>
+ <div class=xpb style="margin-top:6px"><i style="width:${pc}%;background:#7c3aed"></i></div></summary>
+ <ol class=mapl>${T.partes.map((p,i)=>`<li class="${lei[i]?'ok':''} ${p.id==actual?'yo':''}" onclick="EST.parte('${t}','${p.id}','teo')"><span>${lei[i]?'✓':i+1}</span>${esc(p.titulo)}${p.id==actual?' <small>← estás aquí</small>':''}</li>`).join('')}</ol></details>`}
 function vParte(){katexOn();const P=part(ST.t,ST.p);if(!P)return home();const s=ST.s,k=ST.t+':'+ST.p;
  const hd=`<div class=es><div class=row><button class=btn onclick="EST.tema('${ST.t}')">◀ ${esc(ST.t)}</button><span class=sp></span>${FOCO?'':`<button class=btn onclick="EST.foco(15)">🍅 Foco 15'</button>`}</div>
  <h1 style="margin-top:12px">${esc(P.titulo)} ${P.estrella?'<span class=star>★</span>':''}</h1>
  <div class=row style="margin:-4px 0 4px"><span class="pill ${s<=1||s==5?'vi':'gn'}" style="font-size:13px">${s<=1||s==5?'📖 Teoría':'🧠 Práctica interactiva'}</span></div>
+ ${mapaTema(ST.t,ST.p)}
  <div class=stp>${PASOS.map(([e,n],i)=>[i,e,n]).filter(([i])=>s<=1||s==5?i<=1:i>=2).map(([i,e,n])=>`<button class="${i==s?'on':i<s||s==5?'ok':''}" onclick="EST.s(${i})">${e} ${n}${i==1&&s==1?` ${ST.k+1}/${P.pildoras.length}`:''}</button>`).join('')}</div>`;
  if(s==5){const T=tema(ST.t),i=T.partes.findIndex(p=>p.id==ST.p),nx=T.partes[i+1];
   return hd+`<div class=card style="text-align:center"><div style="font-size:50px">📖✓</div><h2 style="font-size:1.35em">Teoría de esta parte leída</h2><p class=t>Ya cuenta en tu avance de teoría. Cuando quieras, fíjala con la práctica interactiva: recuerda, tarjetas y reto.</p></div>
@@ -314,7 +314,7 @@ function vParte(){katexOn();const P=part(ST.t,ST.p);if(!P)return home();const s=
   <button class="btn pri bigbtn" onclick="EST.s(1)">${ST.ck?.g!=null?'Ahora sí: a aprender →':'Saltar y aprender →'}</button></div>`}
  if(s==1){const n=P.pildoras.length,pl=P.pildoras[ST.k]||P.pildoras[0];verPl(P);
   return hd+`<div class=dots>${P.pildoras.map((_,i)=>`<i class="${i==ST.k?'on':i<ST.k?'ok':''}"></i>`).join('')}</div>
-  <div class=card><small style="color:#7c3aed;font-weight:800">PÍLDORA ${ST.k+1} DE ${n} · ≈ 1–2 min</small><h2 style="margin:4px 0 8px;font-size:1.25em">${rt(pl.titulo)}</h2>${(pl.bloques||[]).map((b,i)=>bloque(b,ST.k+'_'+i)).join('')}</div>
+  <div class=card><small style="color:#7c3aed;font-weight:800">PÍLDORA ${ST.k+1} DE ${n} · ≈ 1–2 min</small><h2 style="margin:4px 0 8px;font-size:1.25em">${rt(pl.titulo)}</h2>${(pl.bloques||[]).map((b,i)=>b.t=='check'?bloque(b,ST.k+'_'+i):sec(bloque(b,ST.k+'_'+i),`${ST.t}|${ST.p}|${ST.k}_${i}`,srcB(b),`Tema ${ST.t} «${TIT[ST.t]||tema(ST.t)?.titulo||''}». Apartado «${plain(P.titulo)}». Píldora «${plain(pl.titulo)}».`)).join('')}</div>
   <div class=row><button class=btn ${ST.k?'':'disabled'} onclick="EST.pk(-1)">◀ Anterior</button><span class=sp></span>${ST.k<n-1?`<button class="btn pri" onclick="EST.pk(1)">Siguiente píldora ▶</button>`:`<button class="btn pri" onclick="EST.s(5)">✓ Teoría terminada</button>`}</div>
   <p class=kbd><kbd>←</kbd><kbd>→</kbd> moverse entre píldoras</p></div>`}
  if(s==2){const nt=notas()[k]?.x||'';
@@ -426,89 +426,104 @@ const TIT={'COM-01':'La Constitución Española de 1978','COM-02':'La Unión Eur
 'ESP-52':'Proyecciones conformes','ESP-53':'Proyecciones equidistantes y equivalentes','ESP-54':'Proyecciones cilíndricas y pseudocilíndricas','ESP-55':'Proyecciones cónicas y pseudocónicas','ESP-56':'Definición de cartografía y mapas','ESP-57':'Generalización cartográfica','ESP-58':'Información Geográfica de Referencia y Datos de Alto Valor','ESP-59':'Producción de Bases de Datos de Información Geográfica','ESP-60':'Bases de Datos de Información Geográfica del IGN','ESP-61':'El Mapa Topográfico Nacional 1:25 000 y 1:50 000','ESP-62':'Cartografía derivada del IGN','ESP-63':'Cartografía temática','ESP-64':'Sistemas de Información Geográfica','ESP-65':'El modelo vectorial','ESP-66':'El modelo espacial ráster','ESP-67':'Modelado de datos (UML)','ESP-68':'Infraestructuras de Datos Espaciales','ESP-69':'Servicios de visualización INSPIRE (WMS, WMTS)','ESP-70':'Servicios de localización INSPIRE (CSW)','ESP-71':'Servicios de descarga INSPIRE (WFS, ATOM, WCS)','ESP-72':'Normativa europea en materia de metadatos','ESP-73':'Bases de datos espaciales','ESP-74':'Lenguajes y herramientas para redes globales',
 'ANE-01':'Anexo 1','ANE-02':'Anexo 2','ANE-03':'Anexo 3'};
 const BLQ=t=>t.startsWith('COM')?'COM':t.startsWith('ANE')?'ANE':(+t.slice(4)<=6?'A':+t.slice(4)<=29?'B':+t.slice(4)<=51?'C':'D');
-const VID=[['A','Instituciones de la Unión Europea',11],['A','Fuentes del Derecho de la Unión Europea',18],
-['B','Fundamentos de cálculo: gradiente, rotacional y divergencia',10],['B','Geodesia. Temas comunes parte I',119],['B','Sistemas de altitudes',32],['B','Fundamentos de sistemas GNSS – parte I',101],['B','Fundamentos de sistemas GNSS – parte II',173],['B','Métodos de posicionamiento GNSS',47],['B','Técnicas de geodesia espacial',37],['B','Sistemas ITRS y ETRS89. Marcos de referencia asociados',70],['B','Geofísica. Temas comunes parte I',121],['B','Tipos de márgenes de placas con animaciones',20],['B','Sismogramas simples. Conceptos básicos',2],['B','Sismicidad volcánica',6],['B','Geofísica. Temas comunes parte II',83],['B','Sismómetros, redes sísmicas e interpretación de sismogramas',84],['B','Conferencia del IGN sobre la erupción de La Palma (2021)',74],['B','Geomagnetismo IGN',4],['B','Geomagnetismo (en inglés)',3],
-['C','Fundamentos sensor LiDAR',6],['C','Modelos 3D: nubes LiDAR frente a fotogrametría (DIM)',5],['C','LiDAR, MDEs y teledetección',125],['C','Métodos de resampling en teledetección',11],['C','Ocupación del suelo, teoría de errores y cartografía temática',109],['C','Media aritmética y desviación típica de una serie',5],['C','Media, moda y mediana',6],['C','Medición directa',7],['C','Mediciones indirectas',12],
-['D','Cartografía matemática – parte común',108],['D','Modelado UML',50],['D','Operadores SIG',72],['D','Infraestructuras de Datos Espaciales (IDE)',13],['D','INSPIRE, LISIGE y OGC',28],['D','Metadatos y GeoDCAT',23]];
 const hm=m=>{m=Math.round(m);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
 const hmL=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?`${h} h ${r} min`:`${h} h`):`${r} min`};
-const VCH=VID.flatMap((v,i)=>{const n=Math.ceil(v[2]/75),L=v[2]/n;return Array.from({length:n},(_,k)=>({id:`v${i}_${k}`,vi:i,b:v[0],tit:v[1],k,n,a:Math.round(k*L),z:Math.round((k+1)*L),min:Math.round((k+1)*L)-Math.round(k*L)}))});
 const ymd=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fLarga=s=>new Date(s+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
 const pcfg=()=>{const c=cfgs();return{fin:c.pfin||'2027-01-29',h:+c.ph||5.5,orden:String(c.porden||'B C D A COM ANE').toUpperCase().split(/[\s,;]+/).filter(Boolean)}};
 const diaOn=(s,dov)=>{if(s in dov)return dov[s];const w=new Date(s+'T12:00').getDay();return w>0&&w<6&&!FEST[s]};
 /* avance de un tema: teoría de la app (o marcado leído); sin archivo de estudio, solo «leído» */
 function teoTema(t,S0){const T=tema(t);if(T)return resT(T,S0).teo;return(S0.leido[t]||0)>(S0.borra[t]||0)?1:0}
-function ordenItems(){const o=pcfg().orden,todos=Object.keys(TIT),bs=[...o,...['B','C','D','A','COM','ANE'].filter(b=>!o.includes(b))],out=[];
- for(const b of [...new Set(bs)]){const ts=todos.filter(t=>BLQ(t)==b),vs=VCH.filter(c=>c.b==b),m=vs.length,n=ts.length;
-  if(!n){vs.forEach(c=>out.push({k:'v',c,b}));continue}
-  /* cada trozo de vídeo va detrás del tema que le toca, repartidos de forma uniforme por el bloque */
-  const pos=vs.map((_,j)=>Math.min(n-1,Math.floor((j+1)*n/(m+1))));
-  ts.forEach((t,i)=>{out.push({k:'t',t,b});vs.forEach((c,j)=>{if(pos[j]==i)out.push({k:'v',c,b})})})}
- return out}
-let PC={k:'',v:null};
-function plan(){const pc=pcfg(),h0=hoy0(),S0=estado(h0),S=estado(),hoy=ymd(h0),k=[h0,logs().length,JSON.stringify(pc),Object.keys(Z().est||{}).length].join('|');
- if(PC.k==k)return PC.v;
- const dias=[];for(let d=new Date(hoy+'T12:00');ymd(d)<=pc.fin;d.setDate(d.getDate()+1)){const s=ymd(d);if(diaOn(s,S.dov))dias.push(s)}
- const cap=pc.h*60,its=ordenItems().map(x=>x.k=='t'?{...x,r:1-teoTema(x.t,S0)}:{...x,r:S0.vid[x.c.id]?0:1}).filter(x=>x.r>0.001);
- const remT=its.filter(x=>x.k=='t').reduce((a,x)=>a+x.r,0),remV=its.filter(x=>x.k=='v').reduce((a,x)=>a+x.c.min,0),nd=Math.max(1,dias.length);
- /* tiempo por tema FIJO (tu jornada con el plan de referencia: 40 días del 30/11 al 29/01). Así, si adelantas, la carga diaria baja; si acercas la fecha límite, sube */
- const T=Math.max(45,Math.min(240,(cap*40-VID.reduce((a,v)=>a+v[2],0))/Object.keys(TIT).length));
- its.forEach(x=>x.w=x.k=='t'?x.r*T:x.c.min);
- const L=its.reduce((a,x)=>a+x.w,0),B=L/nd,dia=dias.map(()=>[]);let cum=0;
- /* cada tarea va al día que le toca por trabajo acumulado: el reparto queda equilibrado y no se amontona nada al final */
- for(const x of its){const d=Math.min(nd-1,Math.floor((cum+x.w/2)/B));if(dias.length)dia[d].push(x);cum+=x.w}
- PC={k,v:{dias,dia,T,B,L,cap,remT,remV,hoy,hoyOn:dias[0]==hoy,S0}};return PC.v}
-const hechoIt=(x,S)=>x.k=='t'?teoTema(x.t,S)>=.999:!!S.vid[x.c.id];
-function liIt(x,S,peq){const ok=hechoIt(x,S);
- if(x.k=='t'){const T=tema(x.t),tp=teoTema(x.t,S);
-  return`<li class="${ok?'ok':''}"><span class=st>${ok?'✓':'📖'}</span><span class=tx2 style="flex:1"><b style="color:${({A:'#2563eb',B:'#0d9488',C:'#ea580c',D:'#db2777',COM:'#7c3aed'})[x.b]||'inherit'}">${esc(x.t)}</b> <b>${esc(TIT[x.t]||'')}</b><br><small style="color:var(--mut)">${x.r<.999?`te quedaba el ${Math.round(100*x.r)} % · `:''}≈ ${hmL(x.w)}${!ok&&tp>0&&tp<1?` · llevas ${Math.round(100*tp)} %`:''}${T?'':' · aún no está en la app: márcalo al leerlo'}</small></span>
-  ${peq?'':T&&!ok?`<button class="btn pri" onclick="EST.teo('${x.t}')">Leer</button>`:''}<button class=btn onclick="EST.pleido('${x.t}')">${ok?'↺':'✓ Leído'}</button></li>`}
- const c=x.c;return`<li class="${ok?'ok':''}"><span class=st>${ok?'✓':'🎬'}</span><span class=tx2 style="flex:1"><b>${esc(c.tit)}</b><br><small style="color:var(--mut)">vídeo bloque ${c.b} · ${c.n>1?`parte ${c.k+1} de ${c.n}: del ${hm(c.a)} al ${hm(c.z)} (${hmL(c.min)})`:hmL(c.min)}</small></span><button class=btn onclick="EST.pvid('${c.id}',${ok?0:1})">${ok?'↺':'✓ Visto'}</button></li>`}
-/* bloque «Planning de hoy» para la misión de hoy y el Panel */
-function planHoy(peq){const P=plan(),S=estado();if(!P.dias.length)return`<p class=sub>No quedan días de estudio hasta la fecha tope (${esc(pcfg().fin)}). <a href="#" onclick="EST.plan();return false">Cámbiala</a>.</p>`;
- if(!P.hoyOn){const sig=P.dia[0]||[];return`<div class="bx idea" style="margin-top:0"><span class=bh>📅 Hoy no es día de estudio${FEST[P.hoy]?' · '+esc(FEST[P.hoy]):''}</span>Descansa sin culpa. Si te apetece adelantar, esto es lo del ${esc(fLarga(P.dias[0]))}; lo que hagas hoy se descuenta del planning mañana.</div>
-  <ul class=mis>${sig.map(x=>liIt(x,S,peq)).join('')}</ul>`}
- const hoy=P.dia[0],n=hoy.filter(x=>hechoIt(x,S)).length,todo=n==hoy.length,
-  ade=P.dia.slice(1).flat().filter(x=>hechoIt(x,S)),adw=ade.reduce((a,x)=>a+x.w,0),pc=pcfg();
- return`<div class=row style="margin-bottom:4px"><b>📅 Planning de hoy</b><span class=sp></span><span class="pill ${todo?'gn':'vi'}">${n}/${hoy.length} hecho · ≈ ${hmL(hoy.reduce((a,x)=>a+x.w,0))}</span></div>
- <p class=sub style="margin:0 0 6px">🎯 Todo leído y visto para el <b>${esc(fLarga(pc.fin))}</b> · <a href="#" style="color:#7c3aed;font-weight:600" onclick="EST.plan();return false">cambiar fecha</a></p>
- <ul class=mis>${hoy.map(x=>liIt(x,S,peq)).join('')}</ul>
- ${adw?`<div class="bx ejemplo"><span class=bh>🚀 Has adelantado ≈ ${hmL(adw)}</span>Mañana se recalcula y los próximos días van más ligeros.</div>`:''}
- ${todo&&P.dia[1]?`<details class=adel ${adw?'open':''}><summary><b>➕ ¡Hoy completado! ¿Adelantas lo del ${esc(fLarga(P.dias[1]))}?</b></summary><ul class=mis>${P.dia[1].map(x=>liIt(x,S,peq)).join('')}</ul></details>`:''}`}
-function vPlan(){const P=plan(),S=estado(),pc=pcfg(),carga=P.dias.length?P.L/P.dias.length:0,dur=P.remV,tot=VID.reduce((a,v)=>a+v[2],0);
- const meses=[],ini=new Date(ymd(Date.now())+'T12:00'),fin=new Date(pc.fin+'T12:00');
- for(let m=new Date(ini.getFullYear(),ini.getMonth(),1);m<=fin;m.setMonth(m.getMonth()+1))meses.push(new Date(m));
- const idx={};P.dias.forEach((s,i)=>idx[s]=i);
- const cal=meses.map(m=>{const y=m.getFullYear(),mo=m.getMonth(),first=(new Date(y,mo,1).getDay()+6)%7,nd=new Date(y,mo+1,0).getDate();let c='';
-  for(let i=0;i<first;i++)c+='<i></i>';
-  for(let d=1;d<=nd;d++){const s=ymd(new Date(y,mo,d,12)),fuera=s<ymd(Date.now())||s>pc.fin,on=diaOn(s,S.dov),it=idx[s]!=null?P.dia[idx[s]]:[],nt=it.filter(x=>x.k=='t').length,nv=it.filter(x=>x.k=='v').length;
-   c+=`<button class="cd ${fuera?'fu':on?'on':'off'} ${s==P.hoy?'hoy':''}" ${fuera?'disabled':`onclick="EST.pdia('${s}')"`} title="${esc(FEST[s]||'')}${fuera?'':on?' · día de estudio (pulsa para librarlo)':' · libre (pulsa para estudiar)'}"><b>${d}</b>${FEST[s]?'<small class=fe>festivo</small>':''}${it.length?`<small>${nt?nt+'📖':''}${nv?' '+nv+'🎬':''}</small>`:''}</button>`}
-  return`<div class=mes><h3>${m.toLocaleDateString('es-ES',{month:'long',year:'numeric'})}</h3><div class=cal>${['L','M','X','J','V','S','D'].map(x=>`<span class=dh>${x}</span>`).join('')}${c}</div></div>`}).join('');
- return`<div class=es><p><button class=btn onclick="EST.home()">◀ Estudiar</button></p><h1>📅 Planning hasta el ${esc(fLarga(pc.fin))}</h1>
- <p class=sub>Cada mañana se recalcula con lo que llevas: si adelantas, los días siguientes se aligeran; si un día no llegas, lo pendiente se reparte entre los que quedan.</p>
- <div class="card meta"><div class=row style="gap:14px;align-items:center">
-  <div><b>🎯 Fecha límite</b><br><small style="color:var(--mut)">para tener todo leído y visto</small></div>
-  <input type=date id=pfin value="${esc(pc.fin)}" min="${ymd(Date.now())}" onchange="EST.pcfg()">
-  <span class=chips>${[['2027-01-15','15 ene'],['2027-01-22','22 ene'],['2027-01-29','29 ene'],['2027-02-05','5 feb']].map(([v,t])=>`<button class="btn ${v==pc.fin?'pri':''}" onclick="EST.pfin('${v}')">${t}</button>`).join('')}</span>
-  <label style="margin-left:auto">Horas al día <input type=number id=ph min=1 max=12 step=.5 value="${pc.h}" style="width:70px" onchange="EST.pcfg()"></label></div>
-  <p class=sub style="margin:8px 0 0">Al cambiarla se reparte todo lo pendiente entre los días de estudio que quedan hasta esa fecha. Y si un día haces de más, lo que adelantes se quita de los días siguientes.</p></div>
- <div class=hero2>
-  <div class=card><small>Días de estudio que quedan</small><div class=big2>${P.dias.length}</div><small style="color:var(--mut)">${P.hoyOn?'contando hoy':'a partir del '+esc(P.dias[0]?fLarga(P.dias[0]):'—')}</small></div>
-  <div class=card><small>Temas por leer</small><div class=big2>${(Math.round(P.remT*10)/10).toString().replace('.',',')}</div><small style="color:var(--mut)">de ${Object.keys(TIT).length} (86 temas + 3 anexos)</small></div>
-  <div class=card><small>Vídeo pendiente</small><div class=big2>${hm(dur)}</div><small style="color:var(--mut)">de ${hm(tot)} en total</small></div>
-  <div class=card><small>Carga por día</small><div class=big2 style="color:${carga>P.cap*1.05?'#dc2626':'#16a34a'}">${hmL(carga)}</div><small style="color:var(--mut)">tu jornada: ${hmL(P.cap)} · ≈ ${hmL(P.T)} por tema</small></div>
- </div>
- ${carga>P.cap*1.05?`<div class="bx ojo"><span class=bh>Vas justo</span>Con los días que quedan necesitarías unas ${hmL(carga)} al día. Activa algún día libre en el calendario, sube tus horas o mueve la fecha límite.</div>`:''}
- <div class=card><h2>Calendario <small style="font-weight:500;color:var(--mut)">· pulsa un día para estudiarlo o librarlo</small></h2><div class=meses>${cal}</div>
-  <div class=legend><span><b style="background:#7c3aed22;border:1px solid #7c3aed"></b>día de estudio</span><span><b style="background:var(--bg);border:1px dashed var(--bd)"></b>libre</span><span><b style="border:2px solid #f59e0b"></b>hoy</span><span>📖 temas · 🎬 vídeos</span></div></div>
- <div class=card><h2>Día a día</h2>${P.dias.map((s,i)=>`<details ${i<3?'open':''} style="border-top:1px solid var(--bd);padding:8px 0"><summary style="cursor:pointer"><b>${s==P.hoy?'Hoy · ':''}${esc(fLarga(s))}</b> <small style="color:var(--mut)">· ${P.dia[i].length} tareas · ≈ ${hmL(P.dia[i].reduce((a,x)=>a+x.w,0))}</small></summary><ul class=mis>${P.dia[i].map(x=>liIt(x,S,1)).join('')}</ul></details>`).join('')||'<p class=sub>Nada pendiente. ¡Todo leído y visto!</p>'}</div>
- <details class=card><summary style="cursor:pointer;font-weight:700">⚙️ Ajustes del planning</summary><div class=row style="margin-top:12px;gap:14px">
-  <label>Orden de bloques <input id=porden value="${esc(pc.orden.join(' '))}" style="width:200px" onchange="EST.pcfg()"></label></div>
-  <p class=sub style="margin:8px 0 0">Bloques: B, C, D, A, COM (comunes) y ANE (anexos). Festivos de la Comunidad de Madrid ya marcados: 7 y 8 de diciembre, 25 de diciembre, 1 y 6 de enero.</p></details></div>`}
+/* Ritmo de lectura: temas pendientes repartidos entre los días de estudio que quedan hasta la fecha límite */
+const listo=(t,S)=>teoTema(t,S)>=.999;
+function ritmo(){const pc=pcfg(),h0=hoy0(),S0=estado(h0),S=estado(),hoy=ymd(h0),todos=Object.keys(TIT);
+ const dias=[];for(let d=new Date(hoy+'T12:00');ymd(d)<=pc.fin&&dias.length<400;d.setDate(d.getDate()+1)){const k=ymd(d);if(diaOn(k,S.dov))dias.push(k)}
+ const hoyOn=dias[0]==hoy,D=dias.length,P0=todos.filter(t=>!listo(t,S0)).length,P=todos.filter(t=>!listo(t,S)).length,
+  leidosHoy=Math.max(0,P0-P),cuota=hoyOn&&D?Math.ceil(P0/D):0,pendHoy=Math.max(0,cuota-leidosHoy),
+  resto=hoyOn?D-1:D,diario=P==0?0:resto>0?Math.ceil(Math.max(0,P-pendHoy)/resto):P;
+ return{fin:pc.fin,D,hoyOn,P0,P,total:todos.length,leidosHoy,cuota,pendHoy,diario,fest:FEST[hoy]}}
+function ventana(){const r=ritmo(),fuera=Object.keys(TIT).filter(t=>!tema(t)&&!listo(t,estado()));
+ const big=(ico,tit,val,sub,col)=>`<div class=card style="border:2px solid ${col}55;background:${col}0d"><small>${ico} ${tit}</small><div class=big2 style="color:${col}">${val}</div><small style="color:var(--mut)">${sub}</small></div>`;
+ return`<div class="card mt" style="border:2px solid #7c3aed55"><div class=row><h2 style="margin:0">📚 Lectura de temas</h2><span class=sp></span>
+  <label style="font-size:13px">🎯 Todo leído para el <input type=date id=pfin value="${esc(r.fin)}" min="${ymd(Date.now())}" onchange="EST.pcfg()"></label></div>
+  <div class=hero2 style="margin:12px 0 6px">
+   ${big('📖','Temas pendientes de leer hoy',r.hoyOn?(r.pendHoy?r.pendHoy:'✓'):'—',r.hoyOn?(r.pendHoy?`te tocaban ${r.cuota} · llevas ${r.leidosHoy} hoy`:`¡hecho! llevas ${r.leidosHoy} hoy${r.leidosHoy>r.cuota?' · lo de más aligera los próximos días':''}`):(r.fest?esc(r.fest):'hoy no es día de estudio')+(r.leidosHoy?` · llevas ${r.leidosHoy} adelantados`:''),'#7c3aed')}
+   ${big('📅','Temas al día',r.P?r.diario:'🎉',r.P?`para los ${r.hoyOn?r.D-1:r.D} días de estudio que quedan`:'¡todos leídos!','#0d9488')}
+   ${big('✅','Temas leídos',`${r.total-r.P}<small style="font-size:14px;color:var(--mut)"> / ${r.total}</small>`,`quedan ${r.P} por leer`,'#16a34a')}
+  </div><p class=sub style="margin:4px 0 0">Cuenta como leído un tema cuando has leído toda su teoría en la app (o lo marcas como leído). Sin fines de semana ni festivos de Madrid.</p>
+  ${fuera.length?`<details style="margin-top:8px"><summary class=sub style="cursor:pointer">✓ Marcar como leído un tema que aún no está en la app</summary><div class=row style="margin-top:8px"><select id=tfuera>${fuera.map(t=>`<option value="${t}">${t} · ${esc(TIT[t])}</option>`).join('')}</select><button class=btn onclick="EST.pleido(document.getElementById('tfuera').value)">✓ Leído</button></div></details>`:''}</div>`}
+
+/* ============ IA: explicar una sección con Gemini (clave gratuita del usuario, guardada solo en este dispositivo) ============ */
+const IAK='mot_gemini_key',IAM='mot_gemini_modelos',SEC={};let IA={k:null,chats:{},busy:false,completa:false};
+const iaKey=()=>{try{return localStorage.getItem(IAK)||''}catch(e){return''}};
+const ias=()=>{const n={};revs().forEach(r=>{for(const[k,v]of Object.entries(r.ia||{}))if(!n[k]||v.t>n[k].t)n[k]=v});return n};
+/* texto fuente de un bloque, para mandarlo a la IA */
+function srcB(b){const L=[];if(b.titulo)L.push(b.titulo);if(b.tipo&&CAJA[b.tipo]&&!b.titulo)L.push(CAJA[b.tipo]);if(b.nombre)L.push(b.nombre);if(b.x)L.push(b.x);if(b.tex)L.push('$$'+b.tex+'$$');if(b.lee)L.push('Cómo leerla: '+b.lee);if(b.pie)L.push('Figura: '+b.pie);
+ if(b.cab)L.push(b.cab.join(' | '));(b.filas||[]).forEach(f=>L.push(f.join(' | ')));(b.items||[]).forEach(c=>L.push('- '+c));(b.cols||[]).forEach(c=>L.push(c.t+': '+c.x));if(b.vf)L.push(b.vf);if(b.q)L.push(b.q);if(b.ops)L.push(b.ops.join(' / '));if(b.por)L.push(b.por);return L.join('\n')}
+/* envuelve un bloque en una sección pulsable */
+function sec(html,k,src,ctx){SEC[k]={src,ctx};const g=ias()[k];
+ return`<div class=sec data-k="${esc(k)}">${html}<button class=iab onclick="event.stopPropagation();EST.iaAbre('${esc(k)}')">🤖 Explícamelo</button>${g&&g.x?`<details class=iasv><summary>📌 Explicación guardada</summary><div class=iamd>${md(g.x)}</div><button class="btn" style="font-size:12px;padding:4px 10px" onclick="EST.iaBorra('${esc(k)}')">Quitar</button></details>`:''}</div>`}
+/* markdown sencillo de Gemini → HTML de la app */
+function md(s){s=String(s||'').replace(/\\\[([\s\S]+?)\\\]/g,(_,a)=>'$$'+a+'$$').replace(/\\\(([\s\S]+?)\\\)/g,(_,a)=>'$'+a+'$');
+ const out=[];let lst=null;const cierra=()=>{if(lst){out.push(`</${lst}>`);lst=null}};
+ for(let l of s.split('\n')){const t=l.trim();if(!t){cierra();continue}
+  let m;if(m=t.match(/^#{1,6}\s+(.*)$/)){cierra();out.push(`<p style="margin:10px 0 4px"><b>${rt(m[1].replace(/\*\*/g,''))}</b></p>`)}
+  else if(m=t.match(/^[-*•]\s+(.*)$/)){if(lst!='ul'){cierra();out.push('<ul>');lst='ul'}out.push(`<li>${rt(m[1])}</li>`)}
+  else if(m=t.match(/^\d+[.)]\s+(.*)$/)){if(lst!='ol'){cierra();out.push('<ol>');lst='ol'}out.push(`<li>${rt(m[1])}</li>`)}
+  else{cierra();out.push(`<p>${rt(t)}</p>`)}}
+ cierra();return out.join('')}
+async function modelos(key){try{const c=JSON.parse(localStorage.getItem(IAM)||'null');if(c&&c.key==key.slice(-6)&&Date.now()-c.t<864e5)return c}catch(e){}
+ let lite='gemini-flash-lite-latest',full='gemini-flash-latest';
+ try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=300',{headers:{'x-goog-api-key':key}});if(r.ok){const j=await r.json(),ns=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));
+  const ver=n=>+((n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0),mejor=re=>ns.filter(n=>re.test(n)).sort((a,b)=>ver(b)-ver(a))[0];
+  lite=ns.includes('gemini-flash-lite-latest')?'gemini-flash-lite-latest':mejor(/^gemini-[\d.]+-flash-lite$/)||lite;
+  full=ns.includes('gemini-flash-latest')?'gemini-flash-latest':mejor(/^gemini-[\d.]+-flash$/)||full}}catch(e){}
+ const c={key:key.slice(-6),t:Date.now(),lite,full};try{localStorage.setItem(IAM,JSON.stringify(c))}catch(e){}return c}
+const SISTEMA='Eres un profesor que prepara a un opositor del Cuerpo de Ingenieros Técnicos en Topografía (España). El examen es tipo test. Explica en español, claro y al grano: frases cortas, viñetas y **negritas** en lo importante, con un ejemplo sencillo cuando ayude. El alumno tiene TDAH: nada de parrafadas. Escribe las fórmulas en LaTeX entre $...$ (o $$...$$ si van aparte). No uses tablas. Si en el texto del temario ves un error, dilo. No inventes normativa ni cifras: si no estás seguro de algo, dilo claramente.';
+async function pregunta(k){const ch=IA.chats[k],key=iaKey();if(!key)return;const M=await modelos(key),model=IA.completa?M.full:M.lite;
+ const contents=ch.msgs.map(m=>({role:m.r=='u'?'user':'model',parts:[{text:m.x}]}));
+ const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+  body:JSON.stringify({systemInstruction:{parts:[{text:SISTEMA}]},contents,generationConfig:{temperature:.4,maxOutputTokens:IA.completa?2500:1400}})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok){const m=j.error?.message||'';if(r.status==429)throw new Error(IA.completa?'Has llegado al límite gratuito de respuestas completas (Flash). Quita «Más completa» y sigue con la normal, o prueba mañana.':'Has llegado al límite gratuito de Gemini (por minuto o por hoy). Espera un poco; si es el diario, mañana vuelve a funcionar. No se te cobra nada.');
+  if(r.status==400&&/API key/i.test(m)||r.status==401||r.status==403)throw new Error('La clave de Gemini no es válida. Revísala en Estudiar → ⚙️ Ajustes.');
+  if(r.status==404){try{localStorage.removeItem(IAM)}catch(e){}throw new Error('Ese modelo ya no está disponible. Vuelve a intentarlo (la app buscará el modelo actual).')}
+  throw new Error('Gemini no ha respondido ('+r.status+'). '+m.slice(0,160))}
+ const x=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();if(!x)throw new Error('Gemini no ha devuelto texto (puede que lo haya bloqueado). Prueba a preguntarlo de otra forma.');return{x,model}}
+function iaPanel(){let d=document.getElementById('iapanel');if(!IA.k){if(d)d.remove();return}
+ if(!d){d=document.createElement('div');d.id='iapanel';document.body.appendChild(d)}const ch=IA.chats[IA.k],S=SEC[IA.k]||{},key=iaKey();katexOn();
+ d.innerHTML=`<div class=iah><b>🤖 Te lo explico</b><small>${esc(S.ctx||'')}</small><span class=sp></span><button class=btn onclick="EST.iaCierra()">✕</button></div>
+ <div class=iab2 id=iamsgs><details class=iaq><summary>Sección que no entiendes</summary><div>${rt(S.src||'')}</div></details>
+ ${!key?`<div class=iamsg><p><b>Falta tu clave gratuita de Gemini.</b></p><ol><li>Entra en <a href="https://aistudio.google.com/apikey" target=_blank rel=noopener>aistudio.google.com/apikey</a> con tu cuenta de Google.</li><li>Pulsa <b>Create API key</b> en un proyecto <b>sin facturación</b> (así nunca te cobran: al llegar al límite solo deja de responder hasta el día siguiente).</li><li>Pégala aquí. Se guarda solo en este dispositivo, nunca en GitHub ni en Drive.</li></ol><div class=row><input id=iakey type=password placeholder="AIza…" style="flex:1"><button class="btn pri" onclick="EST.iaGuardaKey()">Guardar</button></div></div>`:''}
+ ${ch.msgs.slice(1).map((m,i)=>m.r=='u'?`<div class="iamsg yo">${esc(m.x)}</div>`:`<div class=iamsg><div class=iamd>${md(m.x)}</div><div class=row style="margin-top:6px"><button class=btn style="font-size:12px;padding:4px 10px" onclick="EST.iaGuarda(${i+1})">${ias()[IA.k]?.x==m.x?'📌 Guardada ✓':'📌 Guardar esta explicación'}</button><small style="color:var(--mut)">${esc(m.model||'')}</small></div></div>`).join('')}
+ ${IA.busy?'<div class=iamsg><span class=iadots><i></i><i></i><i></i></span> pensando…</div>':''}${ch.err?`<div class="iamsg err">${esc(ch.err)}${ch.msgs.length==1?` <button class=btn style="font-size:12px;padding:4px 10px" onclick="EST.iaPide()">Reintentar</button>`:''}</div>`:''}</div>
+ ${key?`<div class=iaf><textarea id=iain rows=2 placeholder="Pregunta lo que quieras sobre esto…" onkeydown="if(event.key=='Enter'&&!event.shiftKey){event.preventDefault();EST.iaEnvia()}"></textarea><button class="btn pri" ${IA.busy?'disabled':''} onclick="EST.iaEnvia()">Enviar</button></div>
+ <label class=iacomp><input type=checkbox ${IA.completa?'checked':''} onchange="EST.iaCompleta(this.checked)"> Respuesta más completa (modelo Flash, solo unas 20 al día)</label>`:''}`;
+ const b=document.getElementById('iamsgs');b.scrollTop=b.scrollHeight;const ti=document.getElementById('iain');if(ti&&ch.retry){ti.value=ch.retry;ch.retry=''}}
+async function iaPide(k){const ch=IA.chats[k];IA.busy=true;ch.err='';iaPanel();
+ try{const r=await pregunta(k);ch.msgs.push({r:'m',x:r.x,model:r.model})}catch(e){ch.err=e.message;if(ch.msgs.length>1&&ch.msgs.at(-1).r=='u')ch.retry=ch.msgs.pop().x}
+ IA.busy=false;if(IA.k==k)iaPanel()}
+/* tocar una sección la selecciona y muestra el botón */
+document.addEventListener('click',e=>{const t=e.target;if(t.closest('button,a,input,textarea,select,summary,.im,#iapanel'))return;const s=t.closest('.sec');
+ document.querySelectorAll('.sec.sel').forEach(x=>{if(x!=s)x.classList.remove('sel')});if(s)s.classList.toggle('sel')});
+const IA_API={
+ iaAbre(k){const S=SEC[k];if(!S)return;if(!IA.chats[k])IA.chats[k]={msgs:[{r:'u',x:`${S.ctx}\n\nNo entiendo esta sección del temario:\n\n"""\n${S.src}\n"""\n\nExplícamela.`}]};IA.k=k;iaPanel();
+  const ch=IA.chats[k];if(iaKey()&&ch.msgs.length==1)iaPide(k)},
+ iaCierra(){IA.k=null;iaPanel()},
+ iaEnvia(){const i=document.getElementById('iain'),x=(i?.value||'').trim(),k=IA.k;if(!x||IA.busy||!k)return;IA.chats[k].msgs.push({r:'u',x});iaPide(k)},
+ iaPide(){if(IA.k&&!IA.busy)iaPide(IA.k)},
+ iaCompleta(v){IA.completa=!!v;iaPanel()},
+ iaGuardaKey(){const v=(document.getElementById('iakey')||document.getElementById('iakey2'))?.value.trim();if(!v)return;try{localStorage.setItem(IAK,v);localStorage.removeItem(IAM)}catch(e){}tst('Clave guardada en este dispositivo 🔑');
+  if(IA.k){iaPanel();if(IA.chats[IA.k].msgs.length==1)iaPide(IA.k)}else RR()},
+ iaQuitaKey(){if(!confirm('¿Quitar la clave de Gemini de este dispositivo?'))return;try{localStorage.removeItem(IAK);localStorage.removeItem(IAM)}catch(e){}RR()},
+ async iaPrueba(){const key=iaKey();if(!key)return;try{localStorage.removeItem(IAM)}catch(e){}const M=await modelos(key);
+  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M.lite}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:'Responde solo: OK'}]}],generationConfig:{maxOutputTokens:5}})});
+   tst(r.ok?`✓ Gemini responde (${M.lite})`:r.status==429?'La clave funciona, pero ahora mismo estás en el límite gratuito':'✗ La clave no funciona ('+r.status+')')}catch(e){tst('✗ No se pudo conectar con Gemini')}},
+ iaGuarda(i){const k=IA.k,m=IA.chats[k]?.msgs[i];if(!m)return;const r=Z().rev;r.ia=r.ia||{};r.ia[k]={x:m.x,t:Date.now()};save();tst('Explicación guardada en la sección 📌');iaPanel();RR()},
+ iaBorra(k){if(!confirm('¿Quitar la explicación guardada?'))return;const r=Z().rev;r.ia=r.ia||{};r.ia[k]={x:'',t:Date.now()};save();RR()}};
 
 /* ============ API pública ============ */
-window.vEstudio=()=>{if(!(QZ.Z&&QZ.Z.rev))return'<p class=sub>Cargando…</p>';const h=({home,tema:vTema,parte:vParte,ses:vSes,chul:vChul,rel:vRel,plan:vPlan}[ST.v]||home)();
+window.vEstudio=()=>{if(!(QZ.Z&&QZ.Z.rev))return'<p class=sub>Cargando…</p>';const h=({home,tema:vTema,parte:vParte,ses:vSes,chul:vChul,rel:vRel}[ST.v]||home)();
  if(ST.v=='rel')setTimeout(relTick);return`<div style="--fs:${cfgs().fs||17}px">${h}</div>`};
 window.EST={
  home(){ST={v:'home'};R()},tema(t){ST={v:'tema',t};R()},chuleta(t){ST={v:'chul',t};R()},
@@ -521,11 +536,9 @@ window.EST={
  borraL(key){const tm=!key.includes(':');if(!confirm(tm?`¿Borrar el avance de lectura de ${key}? La práctica (tarjetas, retos) no se toca.`:'¿Borrar la lectura de esta parte? La práctica no se toca.'))return;
   apunta({borra:key});const pos=Z().rev.pos||{};for(const k of Object.keys(pos))if(k==key||k.startsWith(key+':'))delete pos[k];save();tst('Avance de lectura borrado');RR()},
  anillo,
- plan(){ST={v:'plan'};R()},
+ plan(){go('panel')},
  pleido(t){const S=estado();if(teoTema(t,S)>=.999){if(!confirm(`¿Quitar ${t} como leído? Solo se borra la lectura; la práctica no se toca.`))return;apunta({borra:t});const pos=Z().rev.pos||{};for(const k of Object.keys(pos))if(k.startsWith(t+':'))delete pos[k];save()}else{apunta({leido:t});tst(t+' leído 📖✓')}RR()},
- pvid(id,ok){apunta({vid:id,ok:!!ok});if(ok)tst('Vídeo visto 🎬✓');RR()},
- pdia(s){const S=estado(),on=diaOn(s,S.dov);apunta({dia:s,on:!on});tst(on?'Día libre: el planning se reparte en los demás':'Día de estudio añadido');RR()},
- pcfg(){let f=$$('#pfin').value;const h=+$$('#ph').value;if(f&&f<ymd(Date.now())){tst('La fecha límite no puede ser anterior a hoy');f=pcfg().fin}Z().rev.cfg={...cfgs(),pfin:f||'2027-01-29',ph:h>0?h:5.5,porden:$$('#porden').value,ts:Date.now()};save();RR()},
+ pcfg(){let f=$$('#pfin').value;const h=+($$('#ph')?.value||pcfg().h);if(f&&f<ymd(Date.now())){tst('La fecha límite no puede ser anterior a hoy');f=pcfg().fin}Z().rev.cfg={...cfgs(),pfin:f||'2027-01-29',ph:h>0?h:5.5,porden:$$('#porden')?.value||cfgs().porden||'',ts:Date.now()};save();RR()},
  pfin(f){$$('#pfin').value=f;EST.pcfg()},
  pk(d){const P=part(ST.t,ST.p);ST.k=Math.max(0,Math.min(P.pildoras.length-1,ST.k+d));(Z().rev.pos??={})[ST.t+':'+ST.p]={s:1,k:ST.k};save();R()},
  chk(key,j){(ST.ck??={})[key]=j;RR()},
@@ -557,10 +570,8 @@ window.EST={
  /* para el Panel: pct = teoría (0–100), prac = práctica completada (0–100), ok/n = aciertos de práctica */
  progreso(){if(!(QZ.Z&&QZ.Z.rev))return{};const S0=estado(),o={};for(const t of temario()){const r=resT(t,S0);
   o[t.tema]={partes:t.partes.length,pct:Math.round(100*r.teo),prac:Math.round(100*r.prac),cal:r.cal,ok:r.ok,n:r.n}}return o},
- resumen(){if(!(QZ.Z&&QZ.Z.rev))return'';const T=temario();if(!T.length)return'';const S0=estado(),{due,nw}=pendientes(S0),sig=siguiente(S0),ex=exam(),now=Date.now();
-  return`<div class="card mt" style="border:2px solid #7c3aed55"><div class=row><h2 style="margin:0">🧠 Misión de hoy</h2><span class=sp></span><span class=badge>🔥 ${S0.racha} ${S0.racha==1?'día':'días'}</span><span class=badge>${S0.hoy}/${cfgs().meta||60} XP hoy</span>${ex>now?`<span class=badge>${Math.ceil((ex-now)/DAY)} días para el examen</span>`:''}</div>
-  <div style="margin:12px 0 4px">${planHoy(1)}</div>
-  <p style="margin:10px 0">${due.length+nw.length?`<b>${due.length+nw.length}</b> ${due.length+nw.length==1?'tarjeta pendiente':'tarjetas pendientes'}`:'Tarjetas al día'}${sig?` · teoría siguiente: <b>${esc(sig.tema)} · ${esc(sig.titulo)}</b>`:''}</p><button class="btn pri" onclick="go('estudio')">Empezar a estudiar ▶</button></div>`}};
+ resumen(){if(!(QZ.Z&&QZ.Z.rev))return'';return ventana()}};
+Object.assign(window.EST,IA_API);
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select')||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();
  if(typeof S!=='undefined'&&S.view!=='estudio')return;
  if(ST.v=='ses'&&ST.i<ST.q.length){const c=ST.q[ST.i];

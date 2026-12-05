@@ -79,7 +79,8 @@ function aStats(){const h=histPreg(),tabla=[],bl={};
  const ses=aSesiones(),dias=new Set(ses.map(s=>s.fecha.slice(0,10))),f=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
  let racha=0,d=new Date();if(!dias.has(f(d)))d=new Date(d-864e5);while(dias.has(f(d))){racha++;d=new Date(d-864e5)}
  const tests=ses.filter(s=>!s.reto),tot=ses.reduce((a,s)=>a+s.n,0),tac=ses.reduce((a,s)=>a+s.aciertos,0),ul=tests.slice(-5).map(s=>s.nota),hv=Object.values(h);
- return{por_tema:tabla,por_bloque:Object.values(bl),sesiones:ses,tests,racha,pct_global:tot?Math.round(1000*tac/tot)/10:null,nota_media5:ul.length?+(ul.reduce((a,b)=>a+b,0)/ul.length).toFixed(2):null,dominadas:hv.filter(x=>x.ultimo=='acierto').length,falladas:hv.filter(x=>x.ultimo=='fallo').length}}
+ let ga=0,gf=0,oa=0,of=0,ov=0;for(const p of Z.pregs){const x=h[p.id];if(!x)continue;ga+=x.aciertos;gf+=x.fallos;if(p.oficial){oa+=x.aciertos;of+=x.fallos;ov++}}
+ return{acierto_gen:ga+gf?Math.round(1000*ga/(ga+gf))/10:null,acierto_of:oa+of?Math.round(1000*oa/(oa+of))/10:null,of_vistas:ov,of_total:Z.pregs.filter(p=>p.oficial).length,por_tema:tabla,por_bloque:Object.values(bl),sesiones:ses,tests,racha,pct_global:tot?Math.round(1000*tac/tot)/10:null,nota_media5:ul.length?+(ul.reduce((a,b)=>a+b,0)/ul.length).toFixed(2):null,dominadas:hv.filter(x=>x.ultimo=='acierto').length,falladas:hv.filter(x=>x.ultimo=='fallo').length}}
 window.api=async(p,b)=>{await ready;const[ruta,qs]=p.split('?'),q=new URLSearchParams(qs||'');
  const fn={info:aInfo,stats:aStats,sesiones:aSesiones,sesion:()=>aSesion(+(q.get('i')??-1)),start:()=>aStart(b||{}),answer:()=>aAnswer(b||{}),finish:()=>aFinish(b||{})}[ruta];
  if(!fn)throw Err('No encontrado');return JSON.parse(JSON.stringify(await fn()))};
