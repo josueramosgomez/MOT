@@ -434,6 +434,13 @@ const pcfg=()=>{const c=cfgs();return{fin:c.pfin||'2027-01-29',h:+c.ph||5.5,orde
 const diaOn=(s,dov)=>{if(s in dov)return dov[s];const w=new Date(s+'T12:00').getDay();return w>0&&w<6&&!FEST[s]};
 /* avance de un tema: teoría de la app (o marcado leído); sin archivo de estudio, solo «leído» */
 function teoTema(t,S0){const T=tema(t);if(T)return resT(T,S0).teo;return(S0.leido[t]||0)>(S0.borra[t]||0)?1:0}
+/* último punto de estudio (se sincroniza con los demás dispositivos) */
+const marcaUlt=m=>{Z().rev.ult={t:ST.t,p:ST.p,m,ts:Date.now()}};
+const ultimo=()=>revs().map(r=>r.ult).filter(u=>u&&part(u.t,u.p)).sort((a,b)=>b.ts-a.ts)[0]||null;
+function continuar(){const u=ultimo();if(!temario().length)return'';
+ if(!u)return`<button class="btn pri bigbtn" style="width:100%;margin-top:10px" onclick="go('estudio')">▶ Empezar a estudiar</button>`;
+ const P=part(u.t,u.p),T=tema(u.t),k=Z().rev.pos?.[u.t+':'+u.p]?.k??0,i=T.partes.findIndex(x=>x.id==u.p);
+ return`<button class="btn pri bigbtn" style="width:100%;margin-top:10px;text-align:left" onclick="EST.continuar()">▶ Continuar estudio <small style="font-weight:500;opacity:.9">· ${esc(u.t)} · apartado ${i+1}/${T.partes.length}: ${esc(plain(P.titulo))}${u.m=='pra'?' · 🧠 práctica':` · 📖 píldora ${Math.min(k,P.pildoras.length-1)+1}/${P.pildoras.length}`}</small></button>`}
 /* Ritmo de lectura: temas pendientes repartidos entre los días de estudio que quedan hasta la fecha límite */
 const listo=(t,S)=>teoTema(t,S)>=.999;
 function ritmo(){const pc=pcfg(),h0=hoy0(),S0=estado(h0),S=estado(),hoy=ymd(h0),todos=Object.keys(TIT);
@@ -446,6 +453,7 @@ function ventana(){const r=ritmo(),fuera=Object.keys(TIT).filter(t=>!tema(t)&&!l
  const big=(ico,tit,val,sub,col)=>`<div class=card style="border:2px solid ${col}55;background:${col}0d"><small>${ico} ${tit}</small><div class=big2 style="color:${col}">${val}</div><small style="color:var(--mut)">${sub}</small></div>`;
  return`<div class="card mt" style="border:2px solid #7c3aed55"><div class=row><h2 style="margin:0">📚 Lectura de temas</h2><span class=sp></span>
   <label style="font-size:13px">🎯 Todo leído para el <input type=date id=pfin value="${esc(r.fin)}" min="${ymd(Date.now())}" onchange="EST.pcfg()"></label></div>
+  ${continuar()}
   <div class=hero2 style="margin:12px 0 6px">
    ${big('📖','Temas pendientes de leer hoy',r.hoyOn?(r.pendHoy?r.pendHoy:'✓'):'—',r.hoyOn?(r.pendHoy?`te tocaban ${r.cuota} · llevas ${r.leidosHoy} hoy`:`¡hecho! llevas ${r.leidosHoy} hoy${r.leidosHoy>r.cuota?' · lo de más aligera los próximos días':''}`):(r.fest?esc(r.fest):'hoy no es día de estudio')+(r.leidosHoy?` · llevas ${r.leidosHoy} adelantados`:''),'#7c3aed')}
    ${big('📅','Temas al día',r.P?r.diario:'🎉',r.P?`para los ${r.hoyOn?r.D-1:r.D} días de estudio que quedan`:'¡todos leídos!','#0d9488')}
@@ -461,7 +469,7 @@ const ias=()=>{const n={};revs().forEach(r=>{for(const[k,v]of Object.entries(r.i
 function srcB(b){const L=[];if(b.titulo)L.push(b.titulo);if(b.tipo&&CAJA[b.tipo]&&!b.titulo)L.push(CAJA[b.tipo]);if(b.nombre)L.push(b.nombre);if(b.x)L.push(b.x);if(b.tex)L.push('$$'+b.tex+'$$');if(b.lee)L.push('Cómo leerla: '+b.lee);if(b.pie)L.push('Figura: '+b.pie);
  if(b.cab)L.push(b.cab.join(' | '));(b.filas||[]).forEach(f=>L.push(f.join(' | ')));(b.items||[]).forEach(c=>L.push('- '+c));(b.cols||[]).forEach(c=>L.push(c.t+': '+c.x));if(b.vf)L.push(b.vf);if(b.q)L.push(b.q);if(b.ops)L.push(b.ops.join(' / '));if(b.por)L.push(b.por);return L.join('\n')}
 /* envuelve un bloque en una sección pulsable */
-function sec(html,k,src,ctx){SEC[k]={src,ctx};const g=ias()[k];
+function sec(html,k,src,ctx){const[t,p,pb]=k.split('|');SEC[k]={src,ctx,t,p,pk:+String(pb).split('_')[0]};const g=ias()[k];
  return`<div class=sec data-k="${esc(k)}">${html}<button class=iab onclick="event.stopPropagation();EST.iaAbre('${esc(k)}')">🤖 Explícamelo</button>${g&&g.x?`<details class=iasv><summary>📌 Explicación guardada</summary><div class=iamd>${md(g.x)}</div><button class="btn" style="font-size:12px;padding:4px 10px" onclick="EST.iaBorra('${esc(k)}')">Quitar</button></details>`:''}</div>`}
 /* markdown sencillo de Gemini → HTML de la app */
 function md(s){s=String(s||'').replace(/\\\[([\s\S]+?)\\\]/g,(_,a)=>'$$'+a+'$$').replace(/\\\(([\s\S]+?)\\\)/g,(_,a)=>'$'+a+'$');
@@ -479,11 +487,20 @@ async function modelos(key){try{const c=JSON.parse(localStorage.getItem(IAM)||'n
   lite=ns.includes('gemini-flash-lite-latest')?'gemini-flash-lite-latest':mejor(/^gemini-[\d.]+-flash-lite$/)||lite;
   full=ns.includes('gemini-flash-latest')?'gemini-flash-latest':mejor(/^gemini-[\d.]+-flash$/)||full}}catch(e){}
  const c={key:key.slice(-6),t:Date.now(),lite,full};try{localStorage.setItem(IAM,JSON.stringify(c))}catch(e){}return c}
-const SISTEMA='Eres un profesor que prepara a un opositor del Cuerpo de Ingenieros Técnicos en Topografía (España). El examen es tipo test. Explica en español, claro y al grano: frases cortas, viñetas y **negritas** en lo importante, con un ejemplo sencillo cuando ayude. El alumno tiene TDAH: nada de parrafadas. Escribe las fórmulas en LaTeX entre $...$ (o $$...$$ si van aparte). No uses tablas. Si en el texto del temario ves un error, dilo. No inventes normativa ni cifras: si no estás seguro de algo, dilo claramente.';
+/* contexto completo que acompaña a CADA petición: tema, apartados, el apartado entero y la sección señalada */
+function contexto(S){const T=tema(S.t),P=part(S.t,S.p);if(!T||!P)return S.ctx||'';const L=[];
+ L.push(`TEMA QUE ESTÁ ESTUDIANDO: ${S.t} — ${T.titulo||TIT[S.t]||''}`);
+ L.push('Apartados del tema: '+T.partes.map((x,i)=>`${i+1}. ${plain(x.titulo)}${x.id==S.p?' ← APARTADO ACTUAL':''}`).join(' | '));
+ L.push(`\nAPARTADO ACTUAL: «${plain(P.titulo)}». Este es su contenido completo en el temario (píldoras en orden):`);
+ P.pildoras.forEach((pl,i)=>{L.push(`\n[Píldora ${i+1}: ${plain(pl.titulo)}]${i==S.pk?' ← AQUÍ ESTÁ LA SECCIÓN QUE NO ENTIENDE':''}`);(pl.bloques||[]).forEach(b=>{const x=srcB(b);if(x)L.push(x)})});
+ if(P.claves?.length)L.push('\nIdeas clave del apartado: '+P.claves.map(c=>plain(c.x)).join(' · '));
+ L.push(`\nSECCIÓN CONCRETA QUE NO ENTIENDE (de la píldora ${S.pk+1}):\n"""\n${S.src}\n"""`);
+ return L.join('\n')}
+const SISTEMA='Eres un profesor que prepara a un opositor del Cuerpo de Ingenieros Técnicos en Topografía (España). El examen es tipo test. Explica en español, claro y al grano: frases cortas, viñetas y **negritas** en lo importante, con un ejemplo sencillo cuando ayude. El alumno tiene TDAH: nada de parrafadas. Escribe las fórmulas en LaTeX entre $...$ (o $$...$$ si van aparte). No uses tablas. Abajo tienes el CONTEXTO: el tema, el apartado completo que está leyendo y la sección concreta que no entiende. Explica ESA sección, con la misma notación y el mismo enfoque del temario, y relacionándola con lo que la rodea; no la cambies por otro concepto distinto ni te vayas a otros apartados salvo que te lo pida. En las preguntas siguientes, entiende que siguen refiriéndose a este tema y apartado. No digas que el temario está mal salvo que sea un error evidente; si lo es, cita literalmente la frase y explica por qué con prudencia. No inventes normativa ni cifras: si no estás seguro, dilo claramente.';
 async function pregunta(k){const ch=IA.chats[k],key=iaKey();if(!key)return;const M=await modelos(key),model=IA.completa?M.full:M.lite;
  const contents=ch.msgs.map(m=>({role:m.r=='u'?'user':'model',parts:[{text:m.x}]}));
  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
-  body:JSON.stringify({systemInstruction:{parts:[{text:SISTEMA}]},contents,generationConfig:{temperature:.4,maxOutputTokens:IA.completa?2500:1400}})});
+  body:JSON.stringify({systemInstruction:{parts:[{text:SISTEMA+'\n\n=== CONTEXTO ===\n'+(ch.ctx||'')}]},contents,generationConfig:{temperature:.4,maxOutputTokens:IA.completa?2500:1400}})});
  const j=await r.json().catch(()=>({}));
  if(!r.ok){const m=j.error?.message||'';if(r.status==429)throw new Error(IA.completa?'Has llegado al límite gratuito de respuestas completas (Flash). Quita «Más completa» y sigue con la normal, o prueba mañana.':'Has llegado al límite gratuito de Gemini (por minuto o por hoy). Espera un poco; si es el diario, mañana vuelve a funcionar. No se te cobra nada.');
   if(r.status==400&&/API key/i.test(m)||r.status==401||r.status==403)throw new Error('La clave de Gemini no es válida. Revísala en Estudiar → ⚙️ Ajustes.');
@@ -507,7 +524,7 @@ async function iaPide(k){const ch=IA.chats[k];IA.busy=true;ch.err='';iaPanel();
 document.addEventListener('click',e=>{const t=e.target;if(t.closest('button,a,input,textarea,select,summary,.im,#iapanel'))return;const s=t.closest('.sec');
  document.querySelectorAll('.sec.sel').forEach(x=>{if(x!=s)x.classList.remove('sel')});if(s)s.classList.toggle('sel')});
 const IA_API={
- iaAbre(k){const S=SEC[k];if(!S)return;if(!IA.chats[k])IA.chats[k]={msgs:[{r:'u',x:`${S.ctx}\n\nNo entiendo esta sección del temario:\n\n"""\n${S.src}\n"""\n\nExplícamela.`}]};IA.k=k;iaPanel();
+ iaAbre(k){const S=SEC[k];if(!S)return;if(!IA.chats[k])IA.chats[k]={ctx:contexto(S),msgs:[{r:'u',x:`No entiendo la sección señalada en el contexto (píldora ${S.pk+1} del apartado actual). Explícamela.`}]};IA.k=k;iaPanel();
   const ch=IA.chats[k];if(iaKey()&&ch.msgs.length==1)iaPide(k)},
  iaCierra(){IA.k=null;iaPanel()},
  iaEnvia(){const i=document.getElementById('iain'),x=(i?.value||'').trim(),k=IA.k;if(!x||IA.busy||!k)return;IA.chats[k].msgs.push({r:'u',x});iaPide(k)},
@@ -526,10 +543,10 @@ const IA_API={
 window.vEstudio=()=>{if(!(QZ.Z&&QZ.Z.rev))return'<p class=sub>Cargando…</p>';const h=({home,tema:vTema,parte:vParte,ses:vSes,chul:vChul,rel:vRel}[ST.v]||home)();
  if(ST.v=='rel')setTimeout(relTick);return`<div style="--fs:${cfgs().fs||17}px">${h}</div>`};
 window.EST={
- home(){ST={v:'home'};R()},tema(t){ST={v:'tema',t};R()},chuleta(t){ST={v:'chul',t};R()},
+ home(){ST={v:'home'};R()},continuar(){const u=ultimo();if(!u)return go('estudio');EST.parte(u.t,u.p,u.m||'teo')},tema(t){ST={v:'tema',t};R()},chuleta(t){ST={v:'chul',t};R()},
  parte(t,p,m='teo'){const k=t+':'+p,pos=Z().rev.pos?.[k],P=part(t,p),S0=estado(),kk=Math.min(pos?.k??0,(P?.pildoras.length||1)-1);
-  ST={v:'parte',t,p,s:m=='pra'?2:(P?.gancho&&!kk&&teoP(P,S0)==0?0:1),k:kk,ck:{},cmp:null};if(!S0.act[k])apunta({a:k});R()},
- s(n){ST.s=n;ST.cmp=n==2?ST.cmp:null;if(n==4)ST.R=null;(Z().rev.pos??={})[ST.t+':'+ST.p]={k:ST.k};save();R()},
+  ST={v:'parte',t,p,s:m=='pra'?2:(P?.gancho&&!kk&&teoP(P,S0)==0?0:1),k:kk,ck:{},cmp:null};marcaUlt(m);if(!S0.act[k])apunta({a:k});else save();R()},
+ s(n){ST.s=n;if(ST.v=='parte')marcaUlt(n>=2&&n<=4?'pra':'teo');ST.cmp=n==2?ST.cmp:null;if(n==4)ST.R=null;(Z().rev.pos??={})[ST.t+':'+ST.p]={k:ST.k};save();R()},
  teo(t){const S0=estado(),T=tema(t),p=T.partes.find(p=>teoP(p,S0)<1)||T.partes[0];EST.parte(t,p.id,'teo')},
  pra(t){const S0=estado(),T=tema(t),p=T.partes.find(p=>!S0.fin[tk(p)])||T.partes[0];EST.parte(t,p.id,'pra')},
  leido(key){const tm=!key.includes(':'),q=tm?'¿Marcar todo el tema '+key+' como leído?':'¿Marcar esta parte como leída?';if(!confirm(q+' Contará como teoría leída al 100 %.'))return;apunta({leido:key});tst(tm?'Tema marcado como leído 📖✓':'Parte marcada como leída');RR()},
