@@ -40,6 +40,16 @@ function histPreg(){const h={};hists().forEach(x=>{for(const[id,v]of Object.entr
 function elegir(pool,n,h){const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
  if(n>=pool.length)return sh([...pool]);const w=p=>{const x=h[p.id];return !x?2:x.ultimo=='fallo'?3:x.ultimo=='acierto'?.7:1.5},rest=[...pool],res=[];
  while(res.length<n&&rest.length){let r=Math.random()*rest.reduce((s,p)=>s+w(p),0),i=0;for(;i<rest.length-1;i++){r-=w(rest[i]);if(r<=0)break}res.push(rest.splice(i,1)[0])}return res}
+/* Test de varios temas: cada tema aporta preguntas en proporción a las que ha tenido en los exámenes oficiales */
+function reparto(pool,n,h){const g={};pool.forEach(p=>(g[p.tema]??=[]).push(p));const ts=Object.keys(g);if(ts.length<2||n>=pool.length)return elegir(pool,n,h);
+ const of={};Z.pregs.forEach(p=>{if(p.oficial)of[p.tema]=(of[p.tema]||0)+1});let w=Object.fromEntries(ts.map(t=>[t,of[t]||0]));if(!ts.some(t=>w[t]))w=Object.fromEntries(ts.map(t=>[t,g[t].length]));
+ const q=Object.fromEntries(ts.map(t=>[t,0]));let falta=n;
+ while(falta>0){const act=ts.filter(t=>q[t]<g[t].length&&w[t]>0);const libres=act.length?act:ts.filter(t=>q[t]<g[t].length);if(!libres.length)break;
+  const W=libres.reduce((a,t)=>a+(w[t]||1),0),ex=libres.map(t=>({t,x:falta*(w[t]||1)/W}));let dado=0;
+  ex.forEach(e=>{const k=Math.min(Math.floor(e.x),g[e.t].length-q[e.t]);q[e.t]+=k;dado+=k;e.r=e.x-Math.floor(e.x)});
+  ex.sort((a,b)=>b.r-a.r||(w[b.t]||1)-(w[a.t]||1));for(const e of ex){if(falta-dado<=0)break;if(q[e.t]<g[e.t].length){q[e.t]++;dado++}}
+  falta-=dado}
+ const res=ts.flatMap(t=>elegir(g[t],q[t],h));for(let i=res.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[res[i],res[j]]=[res[j],res[i]]}return res}
 const prep=p=>{const o=[0,1,2,3].sort(()=>Math.random()-.5);return{...p,ops:o.map(i=>p.opciones[i]),cor:o.indexOf(p.correcta)}};
 // ---------- API (mismos formatos que app.py)
 const anios=p=>[...new Set((p.oficial||'').split('·').map(r=>r.trim().split('/')[0]).filter(Boolean))];
@@ -53,7 +63,7 @@ function aStart(b){const h=histPreg(),cfg=Z.config,tipo=b.tipo,solo=b.origen=='o
  else{let pool;if(tipo=='aleatorio'){pool=Z.pregs;titulo='Aleatorias'}else if(tipo=='falladas'){pool=Z.pregs.filter(p=>h[p.id]?.ultimo=='fallo');titulo='Falladas'}
   else{const sel=new Set((b.seleccion||[]).map(codTema));pool=Z.pregs.filter(p=>sel.has(p.tema));titulo=sel.size>0&&sel.size<=3?'Tema '+[...sel].sort().join(', '):sel.size+' temas'}
   pool=pool.filter(OF);if(solo)titulo='🏛️ '+titulo+' · solo de examen';
-  lista=elegir(pool,n>0?n:pool.length,h)}
+  lista=tipo=='temas'?reparto(pool,n>0?n:pool.length,h):elegir(pool,n>0?n:pool.length,h)}
  if(!lista.length)throw Err('No hay preguntas para esa seleccion.');
  const qs=lista.map(prep),sid=crypto.randomUUID();SES.set(sid,{titulo,modo,qs,t0:Date.now()});
  return{sid,titulo,modo,limite,qs:qs.map(q=>({id:q.id,tema:q.tema,pagina:q.pagina,enunciado:q.enunciado,ops:q.ops,oficial:q.oficial,nota:q.nota,img:q.img}))}}
