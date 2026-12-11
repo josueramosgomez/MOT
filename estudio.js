@@ -558,6 +558,7 @@ const IA_API={
 window.vEstudio=()=>{if(!(QZ.Z&&QZ.Z.rev))return'<p class=sub>Cargando…</p>';const h=({home,tema:vTema,parte:vParte,ses:vSes,chul:vChul,rel:vRel}[ST.v]||home)();
  if(ST.v=='rel')setTimeout(relTick);return`<div style="--fs:${cfgs().fs||17}px">${h}</div>`};
 window.EST={
+ avances(){const S=estado(),o={};for(const t of Object.keys(TIT)){const v=teoTema(t,S);if(v>0)o[t]=v}return o},
  home(){ST={v:'home'};R()},
  bqTog(bk,o){(ST.cerr??={})[bk]=!o},
  pdia(k){const S=estado(),on=diaOn(k,S.dov),w=new Date(k+'T12:00').getDay(),def=w>0&&w<6&&!FEST[k];apunta(!on==def?{dia:k,on:def,def:1}:{dia:k,on:!on});CALAB=true;RR()},

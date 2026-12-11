@@ -131,6 +131,7 @@ body.dk .meter{background:linear-gradient(90deg,#4c1d1d 0 50%,#4a3a0c 50% 60%,#1
 @media(max-width:760px){.prow{grid-template-columns:1fr}}
 .tile.tl2{position:relative;overflow:hidden}.tile .sbar{position:absolute;left:0;bottom:0;height:5px;background:#7c3aed;border-radius:0 3px 0 0}
 .tile.st:not(.has){border-style:solid;border-color:#7c3aed66;color:#7c3aed}.tile .ck2{position:absolute;top:1px;right:3px;font-size:9px;color:#7c3aed}
+.chip .lei{display:inline-block;font-size:11px;font-weight:700;color:#7c3aed;background:#7c3aed14;border-radius:8px;padding:0 5px;margin-right:5px}.lei.ok{color:#fff;background:#16a34a}.leyl{font-weight:400;color:var(--mut)}.leyl .lei{display:inline-block;font-size:11px;font-weight:700;color:#7c3aed;background:#7c3aed14;border-radius:8px;padding:0 5px}.leyl .lei.ok{color:#fff;background:#16a34a}.chip.leido{border-color:#16a34a88;background:#16a34a0d}
 </style>
 </head>
 <body>
@@ -270,7 +271,7 @@ async function vNuevo(){
    ${nt.tipo==='temas'?`<label class="lb">Bloques</label><div class="row">${Object.entries(info.bloques).map(([k,b])=>{const ts=con.filter(t=>t.bloque===k);const on=ts.length&&ts.every(t=>nt.sel.has(t.t));
       return`<button class="chip bqc ${on?'on':''}" style="--c:${BC[k]}" ${ts.length?'':'disabled'} onclick="selBloque('${k}')">${esc(b.nombre)} <small>${so?ts.reduce((a,t)=>a+t.of,0):b.n}</small></button>`}).join('')}
       <button class="chip" onclick="S.nt.sel=new Set();render()">Limpiar</button></div>
-     <label class="lb">Temas con preguntas</label><div class="row">${con.length?con.map(t=>`<button class="chip bqc ${nt.sel.has(t.t)?'on':''}" style="--c:${BC[t.bloque]}" onclick="selTema('${t.t}')">${t.t} ${so?'':`<small>${t.n}</small>`}${t.of?`<small class="of" title="${t.of} preguntas de examen">🏛️${t.of}</small>`:''}</button>`).join(''):'<span class="bad">No hay preguntas en la carpeta banco/.</span>'}</div>`:''}
+     <label class="lb">Temas con preguntas <small class="leyl">· <span class="lei ok">✓</span> leído · <span class="lei">📖 40%</span> empezado</small></label><div class="row">${con.length?(AV=>con.map(t=>{const v=AV[t.t]||0,l=v>=.999?`<span class="lei ok" title="Teoría leída">✓</span>`:v>0?`<span class="lei" title="Teoría leída al ${Math.round(v*100)} %">📖${Math.round(v*100)}%</span>`:'';return`<button class="chip bqc ${nt.sel.has(t.t)?'on':''} ${v>=.999?'leido':''}" style="--c:${BC[t.bloque]}" onclick="selTema('${t.t}')">${l}${t.t} ${so?'':`<small>${t.n}</small>`}${t.of?`<small class="of" title="${t.of} preguntas de examen">🏛️${t.of}</small>`:''}</button>`}).join(''))(window.EST?.avances?.()||{}):'<span class="bad">No hay preguntas en la carpeta banco/.</span>'}</div>`:''}
    ${nt.tipo!=='simulacro'&&nt.tipo!=='anio'?`<label class="lb">Modo</label><div class="seg"><button class="${nt.modo==='estudio'?'on':''}" onclick="S.nt.modo='estudio';render()">Estudio · feedback al instante</button><button class="${nt.modo==='examen'?'on':''}" onclick="S.nt.modo='examen';render()">Examen · corrige al final</button></div>
     <label class="lb">Número de preguntas</label><div class="row">${[10,20,40,0].map(n=>`<button class="chip ${nt.n===n?'on':''}" onclick="S.nt.n=${n};render()">${n||'Todas'}</button>`).join('')}
      <input type="number" min="1" placeholder="otro" onchange="S.nt.n=+this.value||20;render()"></div>`:
