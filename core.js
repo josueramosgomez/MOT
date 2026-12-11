@@ -3,12 +3,16 @@
 (()=>{
 const LET='ABCD',Z={},SES=new Map(),Err=m=>new Error(m),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CFG0={bloques:{COM:{nombre:"Materias comunes",temas:"COM-01..COM-12",preguntas_examen:25},A:{nombre:"A) Administracion geografica",temas:"ESP-01..ESP-06",preguntas_examen:6},B:{nombre:"B) Geodesia y Geofisica",temas:"ESP-07..ESP-29",preguntas_examen:23},C:{nombre:"C) Geoinformacion / Observacion y Topografia",temas:"ESP-30..ESP-51",preguntas_examen:23},D:{nombre:"D) Cartografia y TIG",temas:"ESP-52..ESP-74",preguntas_examen:23}},examen:{opciones:4,penalizacion_por_error:0.3333333,puntos_maximos:20,puntos_aprobado:10,minutos:180}};
-let tok=null;
+let tok=null;try{const t=JSON.parse(sessionStorage.getItem('qz_tok')||'null');if(t&&t.exp>Date.now()+6e4)tok=t.v}catch(e){}
+const ponTok=(v,seg)=>{tok=v;try{v?sessionStorage.setItem('qz_tok',JSON.stringify({v,exp:Date.now()+(seg||3500)*1e3})):sessionStorage.removeItem('qz_tok')}catch(e){}};
+const hsh=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+'.'+t.length};
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
 // ---------- almacenamiento local (IndexedDB)
 const DB=new Promise((ok,ko)=>{const r=indexedDB.open('quiz',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=ko});
 const kget=async k=>{const d=await DB;return new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result)})};
 const kset=async(k,v)=>{const d=await DB;return new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok})};
-const guardar=()=>Promise.all(['set','banco','config','mine','otros','dirty','est','rev','revOtros','borr'].map(k=>kset(k,Z[k])));
+const guardar0=()=>Promise.all(['set','banco','config','mine','otros','dirty','est','rev','revOtros','borr'].map(k=>kset(k,Z[k])));
+const guardar=async()=>{await guardar0();if(typeof programa=='function'&&tok&&!SY.on)programa()};
 // ---------- utilidades (mismas reglas que app.py)
 const norm=t=>String(t).normalize('NFKD').replace(/[^\x00-\x7f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 const codTema=t=>{t=String(t).trim().toUpperCase().replace(/_/g,'-').replace(/ /g,'-');const m=t.match(/^(COM|ESP)?-?(\d{1,2})$/);return m?`${m[1]||'ESP'}-${String(+m[2]).padStart(2,'0')}`:t};
@@ -76,7 +80,7 @@ async function aFinish(b){const s=SES.get(b.sid);if(!s)throw Err('Sesion no enco
  const ses={id:crypto.randomUUID(),fecha:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,19),tipo:s.titulo,modo:s.modo,aciertos:ac,errores:er,blancos:bl,nota,minutos:+((Date.now()-s.t0)/6e4).toFixed(1),detalle};
  Z.mine.sesiones.push(ses);await guardar();
  const por={};for(const[p,m]of rs){const d=por[p.tema]??={tema:p.tema,ac:0,er:0,bl:0};d[m==null?'bl':m==p.cor?'ac':'er']++}
- if(tok)sync().catch(()=>{});
+ if(tok)programa(3e3);
  return{sesion:resumen(ses,sesionesTodas().indexOf(ses)),detalle,por_tema:Object.values(por).sort((x,y)=>cmp(x.tema,y.tema))}}
 const aSesiones=()=>sesionesTodas().map((s,i)=>resumen(s,i));
 function aSesion(i){const l=sesionesTodas();if(!(i>=0&&i<l.length))throw Err('Intento no encontrado');return{sesion:resumen(l[i],i),detalle:l[i].detalle||[]}}
@@ -97,11 +101,13 @@ window.api=async(p,b)=>{await ready;const[ruta,qs]=p.split('?'),q=new URLSearchP
 // ---------- Google Drive
 const gsi=()=>window.google?.accounts?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>ko(Err('Sin conexion'));document.head.appendChild(s)});
 const D='https://www.googleapis.com/drive/v3/files';
-const dapi=async(u,o={})=>{const r=await fetch(u,{...o,headers:{Authorization:'Bearer '+tok,...(o.headers||{})}});if(!r.ok)throw Err('Drive '+r.status);return o.raw?r:r.json()};
+const dapi=async(u,o={})=>{let ult;for(let i=0;i<3;i++){let r;try{r=await fetch(u,{...o,headers:{Authorization:'Bearer '+tok,...(o.headers||{})}})}catch(e){ult=Err('Sin conexión con Drive (failed to fetch)');await espera(800*(i+1)*(i+1));continue}
+  if(r.ok)return o.raw?r:r.json();ult=Err('Drive '+r.status);if(!(r.status>=500||r.status==429||(r.status==403&&i==0)))throw ult;await espera(800*(i+1)*(i+1))}throw ult};
 async function carpeta(){const r=await dapi(`${D}?q=${encodeURIComponent("name='QuizTopografia' and mimeType='application/vnd.google-apps.folder' and trashed=false")}&fields=files(id)`);
  return r.files[0]?.id||(await dapi(D,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'QuizTopografia',mimeType:'application/vnd.google-apps.folder'})})).id}
 async function subir(fid,name,text,lst){const ex=lst.find(f=>f.name==name),fd=new FormData();fd.append('metadata',new Blob([JSON.stringify({name,...(ex?{}:{parents:[fid]})})],{type:'application/json'}));fd.append('file',new Blob([text],{type:'application/json'}));
- await dapi(`https://www.googleapis.com/upload/drive/v3/files${ex?'/'+ex.id:''}?uploadType=multipart`,{method:ex?'PATCH':'POST',body:fd})}
+ const r=await dapi(`https://www.googleapis.com/upload/drive/v3/files${ex?'/'+ex.id:''}?uploadType=multipart&fields=id,name,md5Checksum,modifiedTime`,{method:ex?'PATCH':'POST',body:fd});
+ (Z.set.ver??={})[name]=r.md5Checksum||r.modifiedTime||'';(Z.set.up??={})[name]=hsh(text);return r}
 /* «empezar de cero»: r={t, que:{bancos,estudio,tests,progreso}} */
 function limpiar(r){const q=r.que||{};
  if(q.bancos)for(const n of Object.keys(Z.banco))if(!Z.dirty['banco-'+n])delete Z.banco[n];
@@ -110,8 +116,8 @@ function limpiar(r){const q=r.que||{};
  if(q.progreso){Z.rev={dev:Z.set.dev,log:(Z.rev.log||[]).filter(e=>e.t>r.t),notas:{},cfg:Z.rev.cfg,pos:{}};Z.revOtros={}}
  Z.set.resetVisto=r.t}
 async function sync(){if(!tok){if(!Z.set.clientId)throw Err('Falta el ID de cliente de Google');await gsi();
-  await new Promise((ok,ko)=>google.accounts.oauth2.initTokenClient({client_id:limpia(Z.set.clientId),scope:'https://www.googleapis.com/auth/drive.file',callback:r=>r.access_token?(tok=r.access_token,ok()):ko(Err(r.error||'Acceso denegado'))}).requestAccessToken({prompt:'select_account'}))}
- try{const fid=await carpeta();let lst=(await dapi(`${D}?q=${encodeURIComponent(`'${fid}' in parents and trashed=false`)}&fields=files(id,name)&pageSize=1000`)).files;const mio='hist-'+Z.set.dev+'.json';
+  await new Promise((ok,ko)=>google.accounts.oauth2.initTokenClient({client_id:limpia(Z.set.clientId),scope:'https://www.googleapis.com/auth/drive.file',callback:r=>r.access_token?(ponTok(r.access_token,r.expires_in),ok()):ko(Err(r.error||'Acceso denegado'))}).requestAccessToken({prompt:Z.set.yaCon?'':'select_account'}))}Z.set.yaCon=1;
+ try{const fid=await carpeta();let lst=(await dapi(`${D}?q=${encodeURIComponent(`'${fid}' in parents and trashed=false`)}&fields=files(id,name,md5Checksum,modifiedTime)&pageSize=1000`)).files;const V=Z.set.ver??={},ver=f=>f.md5Checksum||f.modifiedTime||'';const mio='hist-'+Z.set.dev+'.json';
   const rf=lst.find(f=>f.name=='reset.json');
   if(rf&&!Z.dirty['reset.json']){const r=JSON.parse(await(await dapi(`${D}/${rf.id}?alt=media`,{raw:1})).text());if(r.t>(Z.set.resetVisto||0))limpiar(r)}
   for(const f of lst){const n=f.name;if(!Z.dirty[n]&&((Z.borr['*bancos']&&n.startsWith('banco-'))||(Z.borr['*estudio']&&n.startsWith('est-'))||(Z.borr['*tests']&&/^hist-.*\.json$/.test(n)&&n!=mio)||(Z.borr['*progreso']&&/^rev-.*\.json$/.test(n)&&n!='rev-'+Z.set.dev+'.json')))Z.borr[n]=1}
@@ -122,11 +128,14 @@ async function sync(){if(!tok){if(!Z.set.clientId)throw Err('Falta el ID de clie
   for(const n of Object.keys(Z.banco))if(!enDrive.has('banco-'+n)&&!Z.dirty['banco-'+n])delete Z.banco[n];
   for(const n of Object.keys(Z.otros))if(!enDrive.has(n))delete Z.otros[n];
   for(const n of Object.keys(Z.revOtros))if(!enDrive.has(n))delete Z.revOtros[n];
-  for(const f of lst){if(!enDrive.has(f.name)||f.name=='reset.json'||f.name==mio||f.name=='rev-'+Z.set.dev+'.json'||Z.dirty[f.name])continue;const t=await(await dapi(`${D}/${f.id}?alt=media`,{raw:1})).text();
-   if(f.name.startsWith('banco-'))Z.banco[f.name.slice(6)]=t;else if(f.name=='config.json')Z.config=JSON.parse(t);else if(/^hist-.*\.json$/.test(f.name))Z.otros[f.name]=JSON.parse(t);else if(f.name.startsWith('est-'))Z.est[f.name.slice(4)]=t;else if(/^rev-.*\.json$/.test(f.name))Z.revOtros[f.name]=JSON.parse(t)}
+  const tengo=n=>n.startsWith('banco-')?n.slice(6) in Z.banco:n.startsWith('est-')?n.slice(4) in Z.est:/^hist-/.test(n)?n in Z.otros:/^rev-/.test(n)?n in Z.revOtros:n=='config.json';
+  const baja=lst.filter(f=>enDrive.has(f.name)&&f.name!='reset.json'&&f.name!=mio&&f.name!='rev-'+Z.set.dev+'.json'&&!Z.dirty[f.name]&&!(V[f.name]&&V[f.name]==ver(f)&&tengo(f.name)));
+  for(let i=0;i<baja.length;i+=4)await Promise.all(baja.slice(i,i+4).map(async f=>{const t=await(await dapi(`${D}/${f.id}?alt=media`,{raw:1})).text();
+   if(f.name.startsWith('banco-'))Z.banco[f.name.slice(6)]=t;else if(f.name=='config.json')Z.config=JSON.parse(t);else if(/^hist-.*\.json$/.test(f.name))Z.otros[f.name]=JSON.parse(t);else if(f.name.startsWith('est-'))Z.est[f.name.slice(4)]=t;else if(/^rev-.*\.json$/.test(f.name))Z.revOtros[f.name]=JSON.parse(t);V[f.name]=ver(f)}));
   for(const n of Object.keys(Z.dirty))await subir(fid,n,n=='config.json'?JSON.stringify(Z.config):n=='reset.json'?JSON.stringify(Z.set.reset):n.startsWith('est-')?Z.est[n.slice(4)]:Z.banco[n.slice(6)],lst);
-  await subir(fid,mio,JSON.stringify(Z.mine),lst);await subir(fid,'rev-'+Z.set.dev+'.json',JSON.stringify(Z.rev),lst);Z.dirty={};await recargar();await guardar()}
- catch(e){if(/Drive 401/.test(e.message))tok=null;throw e}}
+  const U=Z.set.up??={};for(const[n,t]of[[mio,JSON.stringify(Z.mine)],['rev-'+Z.set.dev+'.json',JSON.stringify(Z.rev)]])if(U[n]!=hsh(t)||!lst.some(f=>f.name==n))await subir(fid,n,t,lst);
+  Z.dirty={};Z.set.ultSync=Date.now();await recargar();await guardar0();return baja.length}
+ catch(e){if(/Drive 401/.test(e.message))ponTok(null);throw e}}
 async function importar(files){const m=[];for(const f of files){const t=await f.text();let j;try{j=JSON.parse(t)}catch{m.push(f.name+': JSON no valido');continue}
  if(j&&!Array.isArray(j)&&(Array.isArray(j.sesiones)||(j.preguntas&&!Array.isArray(j.preguntas)))){const ids=new Set(Z.mine.sesiones.map(s=>s.id));
   for(const s of j.sesiones||[]){s.id=s.id||'old-'+s.fecha+'|'+s.tipo;if(!ids.has(s.id)){ids.add(s.id);Z.mine.sesiones.push(s)}}
@@ -159,7 +168,7 @@ window.vSync=()=>`<h1>Sincronizar</h1><p class="sub">Banco e historial compartid
 <p class="sub" style="margin:10px 0 0;font-size:12px">La configuración (temas, bloques y examen) y tu ID de cliente no se tocan.</p>
 <div class="row mt"><button class="btn" style="border-color:#dc2626;color:#dc2626" onclick="QZ.resetUI()">Borrar lo marcado…</button></div></div>`;
 window.QZ={vacio:()=>!Z.pregs.length,cid:v=>{Z.set.clientId=limpia(v);guardar();const e=document.getElementById('qzid');if(e)e.textContent=`ID guardado (${Z.set.clientId.length} caracteres): ${Z.set.clientId||'ninguno'}`},
- async sync(){const f=document.getElementById('qzcid');if(f){Z.set.clientId=limpia(f.value);f.value=Z.set.clientId;await guardar()}const m=document.getElementById('qzm');if(m)m.textContent='Sincronizando…';try{await sync();Z.msg=`Listo: ${Z.pregs.length} preguntas y ${sesionesTodas().length} intentos en total.`}catch(e){Z.msg='Error: '+e.message}window.go('sync')},
+ async sync(){const f=document.getElementById('qzcid');if(f){Z.set.clientId=limpia(f.value);f.value=Z.set.clientId;await guardar()}const m=document.getElementById('qzm');if(m)m.textContent='Sincronizando…';try{await sync();clearTimeout(SY.t);SY.t=null;SY.err='';pinta();Z.msg=`Listo: ${Z.pregs.length} preguntas y ${sesionesTodas().length} intentos en total.`}catch(e){Z.msg='Error: '+e.message}window.go('sync')},
  async resetUI(){const v=id=>document.getElementById(id)?.checked,que={bancos:v('rz-b'),estudio:v('rz-e'),tests:v('rz-t'),progreso:v('rz-p')};
   const nom=[que.bancos&&'bancos',que.estudio&&'temas de estudio',que.tests&&'historial de tests',que.progreso&&'progreso de estudio'].filter(Boolean);
   if(!nom.length)return alert('No has marcado nada.');
@@ -167,12 +176,24 @@ window.QZ={vacio:()=>!Z.pregs.length,cid:v=>{Z.set.clientId=limpia(v);guardar();
   await QZ.reset(que);Z.msg='Borrado en este dispositivo. Ahora pulsa «Conectar y sincronizar» para borrarlo también de Drive y, después, importa los archivos nuevos.';
   if(tok){try{await sync();Z.msg='Borrado aquí y en Drive. Tus otros dispositivos lo borrarán al sincronizar. Ya puedes importar los archivos nuevos.'}catch(e){}}window.go('sync')},
  async imp(files){Z.msg=(await importar(files))+'\nPulsa «Conectar y sincronizar» para subirlo a Drive.';window.go('sync')}};
+// ---------- sincronización automática: tras cada cambio (espera 20 s), al volver a la app, al salir de ella y cada 5 min, mientras haya sesión de Google abierta
+let SY={on:false,pend:false,t:null,err:''};
+async function autoSync(){if(!tok||!Z.set?.clientId)return pinta();if(SY.on){SY.pend=true;return}clearTimeout(SY.t);SY.t=null;SY.on=true;SY.err='';pinta();
+ try{const n=await sync();const f=document.activeElement;if(n&&typeof window.render=='function'&&!document.querySelector('#iapanel')&&!(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)))window.render()}catch(e){SY.err=e.message}SY.on=false;pinta();if(SY.pend){SY.pend=false;programa(5e3)}}
+function programa(ms=2e4){if(!tok)return pinta();clearTimeout(SY.t);SY.t=setTimeout(autoSync,ms);pinta()}
+function pinta(){const el=document.getElementById('qzsync');if(!el)return;const h=Z.set?.ultSync,min=h?Math.round((Date.now()-h)/6e4):null;
+ el.className='qzsync '+(SY.on?'run':SY.err?'err':tok?'ok':'off');
+ el.innerHTML=SY.on?'⏳ Sincronizando…':SY.err?'⚠️ No se pudo sincronizar · toca para reintentar':tok?`☁️ ${SY.t?'Cambios pendientes de subir':h?(min<1?'Sincronizado ahora':'Sincronizado hace '+(min<60?min+' min':Math.round(min/60)+' h')):'Conectado'}`:'☁️ Toca para conectar y sincronizar';
+ el.title=SY.err||'Se sincroniza solo con Google Drive mientras la sesión está abierta'}
+document.addEventListener('visibilitychange',()=>{if(!tok)return;if(document.visibilityState=='hidden'){if(SY.t)autoSync()}else programa(1500)});
+setInterval(()=>{if(tok&&!SY.on)autoSync();else pinta()},3e5);setInterval(pinta,3e4);
 // ---------- arranque
 const ready=(async()=>{Z.set=await kget('set')||{dev:Math.random().toString(36).slice(2,8)};Z.banco=await kget('banco')||{};Z.config=await kget('config')||CFG0;
  Z.mine=await kget('mine')||{dev:Z.set.dev,sesiones:[],base:{}};Z.otros=await kget('otros')||{};Z.dirty=await kget('dirty')||{};Z.msg='';
  Z.est=await kget('est')||{};Z.borr=await kget('borr')||{};Z.rev=await kget('rev')||{dev:Z.set.dev,log:[],notas:{},cfg:null};Z.revOtros=await kget('revOtros')||{};
  await guardar();await recargar()})();
-window.QZ.ready=ready;
+window.QZ.ready=ready;ready.then(()=>{pinta();if(tok)programa(2e3)});
+window.QZ.syncPill=async()=>{if(SY.on)return;if(!Z.set.clientId)return window.go('sync');SY.err='';if(!tok){SY.on=true;pinta();try{await sync()}catch(e){SY.err=e.message}SY.on=false;pinta();if(typeof window.render=='function')window.render();return}await autoSync()};window.QZ.pinta=pinta;
 /* borra un archivo de estudio en este dispositivo; en la próxima sincronización se borra de Drive y de los demás dispositivos */
 /* borra lo elegido aquí y deja una marca en Drive para que los demás dispositivos hagan lo mismo */
 window.QZ.reset=async que=>{const r={t:Date.now(),que};limpiar(r);

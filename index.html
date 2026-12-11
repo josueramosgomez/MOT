@@ -92,6 +92,8 @@ input[type=number]{width:90px;padding:7px 10px;border-radius:9px;border:1px soli
 .rev .o{padding:5px 10px;border-radius:8px;margin-top:5px;font-size:14px}.rev .o.c{background:var(--goodbg);color:var(--good);font-weight:600}.rev .o.w{background:var(--badbg);color:var(--bad);font-weight:600}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 20px;border-radius:10px;font-weight:600;z-index:9}
 svg text{fill:var(--mut);font-size:11px}
+.qzsync{margin:10px 4px 0;padding:7px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--mut);font:inherit;font-size:12px;text-align:left;cursor:pointer;line-height:1.3}.qzsync.ok{border-color:#16a34a66;color:#15803d}.qzsync.run{border-color:#2563eb66;color:#2563eb}.qzsync.err{border-color:#dc262666;color:#dc2626;background:#fef2f2}.qzsync.off{border-style:dashed}
+@media(max-width:980px){.qzsync{position:fixed;top:calc(6px + env(safe-area-inset-top));right:8px;margin:0;z-index:9;max-width:62vw;padding:5px 9px;font-size:11px;box-shadow:0 2px 8px #0002}}
 @media(max-width:980px){aside{display:flex;flex-direction:row;position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;height:auto;z-index:8;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:2px;border-right:0;border-top:1px solid var(--bd)}
 aside .logo,aside .side-foot{display:none}aside .nav{flex:1;flex-direction:column;gap:2px;padding:6px 2px;font-size:11px;text-align:center;justify-content:center}
 main{padding:16px 14px calc(86px + env(safe-area-inset-bottom))}body.focus main{padding-bottom:40px}main table{display:block;overflow-x:auto}}
@@ -139,8 +141,8 @@ body.dk .meter{background:linear-gradient(90deg,#4c1d1d 0 50%,#4a3a0c 50% 60%,#1
     <button class="nav" data-v="estudio" onclick="go('estudio')">🧠&nbsp; Estudiar</button>
     <button class="nav" data-v="nuevo" onclick="go('nuevo')">✍️&nbsp; Nuevo test</button>
     <button class="nav" data-v="hist" onclick="go('hist')">🗂️&nbsp; Historial</button>
-    <button class="nav" data-v="banco" onclick="go('banco')">📚&nbsp; Banco</button>
     <button class="nav" data-v="sync" onclick="go('sync')">☁️&nbsp; Sincronizar</button>
+    <button id="qzsync" class="qzsync off" onclick="QZ.syncPill()">☁️ Toca para conectar y sincronizar</button>
     <div class="side-foot" id="foot"></div>
   </aside>
   <main id="main"></main>
@@ -237,7 +239,7 @@ async function vPanel(){
    <div class="prep">${blq.map(b=>`<div class="prow" style="--c:${BC[b.bk]}"><div><b class="bq">● ${esc(b.nombre)}</b><div class="ks">📝 ${b.peso} preguntas en el examen · ${b.conEst}/${b.n} temas con estudio · ${b.conPreg}/${b.n} con preguntas</div></div>
     <div class="dbar">${dbar(b.est,'#7c3aed','📖','teoría leída del bloque').replace(/^<div class="dbar"[^>]*>|<\/div>$/g,'')}<span title="Práctica completada${b.cal==null?'':' · aciertos '+Math.round(100*b.cal)+'%'}" style="display:flex;align-items:center;gap:4px;margin-left:6px">${ani(b.prac/100,b.cal,26,'Práctica completada')}<small style="color:var(--mut);min-width:34px">${f1(b.prac)}%</small></span></div>${dbar(b.pct,b.pct==null?'var(--bd)':b.pct>=70?'#16a34a':b.pct>=50?'#d97706':'#dc2626','🎯',`${b.vistas}/${b.np} preguntas vistas`)}</div>`).join('')}</div></div>
   <div class="card mt"><h2>🗺️ Mapa de temas</h2>${Object.keys(BC).map(bk=>`<div class="tgrp" style="--c:${BC[bk]}"><small>${esc(info.bloques[bk]?.nombre||bk)}</small><div class="tiles">${st.por_tema.filter(t=>t.bloque===bk).map(t=>{const c=t.n?(t.pct==null?'has':'has '+cl(t.pct)):'',e=PR[t.tema],ok=e&&e.pct>=100;
-     return`<button class="tile tl2 ${c} ${e?'st':''}" ${t.n||e?`onclick="${t.n?`practicar('${t.tema}')`:`go('estudio');EST.tema('${t.tema}')`}"`:'disabled'} title="${t.tema} · ${e?'estudiado '+e.pct+'%':'sin estudio'} · ${t.n} preguntas${t.pct==null?'':' · '+t.pct+'% acierto'}">${ok?'<span class="ck2">✓</span>':''}${+t.tema.slice(-2)}${e?`<i class="sbar" style="width:${Math.max(e.pct,6)}%"></i>`:''}</button>`}).join('')}</div></div>`).join('')}
+     return`<button class="tile tl2 ${c} ${e?'st':''}" ${t.n||e?`onclick="${e?`go('estudio');EST.tema('${t.tema}')`:`practicar('${t.tema}')`}"`:'disabled'} title="${t.tema} · ${e?'estudiado '+e.pct+'%':'sin estudio'} · ${t.n} preguntas${t.pct==null?'':' · '+t.pct+'% acierto'}">${ok?'<span class="ck2">✓</span>':''}${+t.tema.slice(-2)}${e?`<i class="sbar" style="width:${Math.max(e.pct,6)}%"></i>`:''}</button>`}).join('')}</div></div>`).join('')}
      <div class="legend"><span><b style="background:var(--goodbg);border:1px solid var(--good)"></b>acierto ≥70 %</span><span><b style="background:var(--midbg);border:1px solid var(--mid)"></b>50–69 %</span><span><b style="background:var(--badbg);border:1px solid var(--bad)"></b>&lt;50 %</span><span><b style="background:linear-gradient(0deg,#7c3aed 0 30%,transparent 30%);border:1px solid var(--bd)"></b>barra violeta = estudiado</span><span>✓ tema estudiado entero</span><span><b style="border:1px dashed var(--bd)"></b>sin nada aún</span></div></div>
   <div class="grid g2 mt">
    <div class="card"><div class="row"><h2 style="margin:0">Evolución por intento</h2><span class="sp"></span>
