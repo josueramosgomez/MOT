@@ -111,7 +111,10 @@ h1{letter-spacing:-.01em}
 .tile.has{border-color:color-mix(in srgb,var(--c) 55%,var(--bd));background:color-mix(in srgb,var(--c) 8%,var(--card));color:var(--c)}
 .type{border-top:5px solid var(--c)}.type b{color:var(--c);font-size:16px}.type .em{font-size:24px;display:block;margin-bottom:4px}
 .type.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 11%,var(--card))}.type:hover{border-color:var(--c)}
-.chip.on.bqc{background:color-mix(in srgb,var(--c) 15%,var(--card));border-color:var(--c);color:var(--c)}
+.chip.bqc::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
+.chip.on.bqc,.chip.on.bqc.leido{background:#1e3a8a;border-color:#1e3a8a;color:#fff}.chip.on.bqc small{color:#fff;opacity:.85}.chip.on.bqc .of{color:#fecaca}.chip.on.bqc::before{box-shadow:0 0 0 2px #fff}
+.navgrid button{position:relative}.navgrid .of::after{content:'';position:absolute;top:0;right:0;border-top:11px solid #dc2626;border-left:11px solid transparent;border-top-right-radius:7px}
+.navley{font-size:12px;color:var(--mut);margin:8px 0 0;display:flex;align-items:center;gap:6px}.ofm{display:inline-block;width:0;height:0;border-top:10px solid #dc2626;border-left:10px solid transparent}
 .badge.tb{background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
 .qtop .bar>i{background:linear-gradient(90deg,#7c3aed,#14b8a6)}
 .expl{background:color-mix(in srgb,#0d9488 10%,var(--card));border-left:4px solid #0d9488}
@@ -312,8 +315,8 @@ function vQuiz(){
      ${!est&&m!=null?'<button class="btn" onclick="elegir('+m+')">Borrar respuesta</button>':''}<span class="sp"></span>
      ${q.i<q.qs.length-1?`<button class="btn pri" onclick="ir(${q.i+1})">Siguiente →</button>`:`<button class="btn pri" onclick="terminar()">Terminar y corregir</button>`}</div>
   </div>
-  <div class="card"><h2>Preguntas</h2><div class="navgrid">${q.qs.map((_,k)=>{const f=q.fb[k];let c=q.resp[k]!=null?(est&&f?(q.resp[k]===f.cor?'ok':'ko'):'ans'):'';
-     return`<button class="${c} ${k===q.i?'cur':''}" onclick="ir(${k})">${k+1}</button>`}).join('')}</div>
+  <div class="card"><h2>Preguntas</h2><div class="navgrid">${q.qs.map((qq,k)=>{const f=q.fb[k];let c=q.resp[k]!=null?(est&&f?(q.resp[k]===f.cor?'ok':'ko'):'ans'):'';
+     return`<button class="${c} ${k===q.i?'cur':''} ${qq&&qq.oficial?'of':''}" ${qq&&qq.oficial?`title="Pregunta de examen ${esc(qq.oficial)}"`:''} onclick="ir(${k})">${k+1}</button>`}).join('')}</div>${q.qs.some(x=>x&&x.oficial)?`<p class="navley"><span class="ofm"></span> pregunta de examen (${q.qs.filter(x=>x&&x.oficial).length})</p>`:''}
    <button class="btn" style="width:100%;margin-top:16px" onclick="terminar()">Terminar y corregir</button>
    <button class="btn" style="width:100%;margin-top:8px" onclick="go('panel')">Abandonar</button>
    <div class="kbd"><kbd>A</kbd>–<kbd>D</kbd> responder · <kbd>←</kbd><kbd>→</kbd> moverse${est?'':' · <kbd>0</kbd> borrar'}</div></div></div>`;
