@@ -111,8 +111,7 @@ h1{letter-spacing:-.01em}
 .tile.has{border-color:color-mix(in srgb,var(--c) 55%,var(--bd));background:color-mix(in srgb,var(--c) 8%,var(--card));color:var(--c)}
 .type{border-top:5px solid var(--c)}.type b{color:var(--c);font-size:16px}.type .em{font-size:24px;display:block;margin-bottom:4px}
 .type.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 11%,var(--card))}.type:hover{border-color:var(--c)}
-.chip.bqc::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
-.chip.on.bqc,.chip.on.bqc.leido{background:#1e3a8a;border-color:#1e3a8a;color:#fff}.chip.on.bqc small{color:#fff;opacity:.85}.chip.on.bqc .of{color:#fecaca}.chip.on.bqc::before{box-shadow:0 0 0 2px #fff}
+.chip.on.bqc,.chip.on.bqc.leido{background:#1e3a8a;border-color:#1e3a8a;color:#fff}.chip.on.bqc small{color:#fff;opacity:.85}.chip.on.bqc .of{color:#fecaca}
 .navgrid button{position:relative}.navgrid .of::after{content:'';position:absolute;top:0;right:0;border-top:11px solid #dc2626;border-left:11px solid transparent;border-top-right-radius:7px}
 .navley{font-size:12px;color:var(--mut);margin:8px 0 0;display:flex;align-items:center;gap:6px}.ofm{display:inline-block;width:0;height:0;border-top:10px solid #dc2626;border-left:10px solid transparent}
 .badge.tb{background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
@@ -135,6 +134,13 @@ body.dk .meter{background:linear-gradient(90deg,#4c1d1d 0 50%,#4a3a0c 50% 60%,#1
 .tile.tl2{position:relative;overflow:hidden}.tile .sbar{position:absolute;left:0;bottom:0;height:5px;background:#7c3aed;border-radius:0 3px 0 0}
 .tile.st:not(.has){border-style:solid;border-color:#7c3aed66;color:#7c3aed}.tile .ck2{position:absolute;top:1px;right:3px;font-size:9px;color:#7c3aed}
 .chip .lei{display:inline-block;font-size:11px;font-weight:700;color:#7c3aed;background:#7c3aed14;border-radius:8px;padding:0 5px;margin-right:5px}.lei.ok{color:#fff;background:#16a34a}.leyl{font-weight:400;color:var(--mut)}.leyl .lei{display:inline-block;font-size:11px;font-weight:700;color:#7c3aed;background:#7c3aed14;border-radius:8px;padding:0 5px}.leyl .lei.ok{color:#fff;background:#16a34a}.chip.leido{border-color:#16a34a88;background:#16a34a0d}
+.bqbox-w{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.bqbox{border:1.5px solid color-mix(in srgb,var(--c,#64748b) 45%,var(--bd));border-radius:12px;padding:8px 12px 12px;background:color-mix(in srgb,var(--c,#64748b) 4%,var(--card))}
+.bqtit{display:block;background:none;border:0;padding:2px 0 8px;font-weight:800;font-size:13.5px;color:var(--c,var(--tx));cursor:pointer;text-align:left}.bqtit small{font-weight:500;color:var(--mut);margin-left:4px}.bqtit:hover{text-decoration:underline}
+.chip.on .lei:not(.ok){background:#fff;color:#6d28d9}
+.oexp{font-size:13.5px;line-height:1.45;margin:-4px 0 10px 14px;padding:7px 12px;border-left:3px solid;border-radius:0 8px 8px 0}
+.oexp.c{border-color:var(--good);background:var(--goodbg);color:var(--tx)}.oexp.w{border-color:#94a3b8;background:color-mix(in srgb,#94a3b8 10%,var(--card));color:var(--tx)}
+.rev .oexp{margin:2px 0 8px 14px}.expl{white-space:pre-line}
 </style>
 </head>
 <body>
@@ -162,6 +168,11 @@ const bcol=t=>BC[QZ.Z.mapa?.[t]]||'#64748b';
 function expl(t){let x=String(t||''),tr='';const i=x.search(/Truco:/);if(i>=0){tr=x.slice(i+6).trim();x=x.slice(0,i).trim()}
   let h=esc(x).replace(/^Ampliaci[oó]n \(ha salido en el examen y no viene en los apuntes\):?\s*/,'<span class="amp">➕ Ampliación · ha salido en examen</span> ');
   return h+(tr?`<span class="truco">🪄 Truco: ${esc(tr)}</span>`:'')}
+/* explicación por opción: líneas «✔ X. …» / «✘ Y. …» con la letra ORIGINAL; ord[j] = índice original de la opción mostrada j */
+function explOp(t,ord){const x=String(t||'');if(!Array.isArray(ord)||ord.length!=4)return null;const per={},resto=[];
+  for(const ln of x.split(/\n+/)){const m=ln.match(/^\s*([✔✘✓✗])\s*([A-D])[.)]\s*(.*)$/);if(m){const j=ord.indexOf('ABCD'.indexOf(m[2]));if(j>=0&&!per[j]){per[j]=m[3].trim();continue}}if(ln.trim())resto.push(ln.trim())}
+  return Object.keys(per).length>=3?{per,resto:resto.join('\n')}:null}
+const oexp=(eo,j,cor)=>eo&&eo.per[j]?`<div class="oexp ${j===cor?'c':'w'}">${j===cor?'✔':'✘'} ${esc(eo.per[j]).replace(/^Ampliaci[oó]n \(ha salido en el examen y no viene en los apuntes\):?\s*/,'<span class="amp">➕ Ampliación</span> ')}</div>`:'';
 const cl=p=>p==null?'':p>=70?'good':p>=50?'mid':'bad';
 const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
@@ -271,10 +282,9 @@ async function vNuevo(){
    <div class="opt-type">${tipos.map(([k,a,b,e,c])=>`<button class="type ${nt.tipo===k?'on':''}" style="--c:${c}" ${(k==='falladas'&&!info.falladas)||(k==='anio'&&!info.oficiales)?'disabled':''} onclick="S.nt.tipo='${k}';render()"><span class="em">${e}</span><b>${a}</b><span>${b}</span></button>`).join('')}</div>
    ${info.oficiales&&nt.tipo!=='anio'?`<label class="lb">Origen de las preguntas</label><div class="seg"><button class="${so?'':'on'}" onclick="S.nt.origen='todas';render()">Todas <small>(las de examen salen mezcladas y marcadas)</small></button><button class="${so?'on':''}" onclick="S.nt.origen='oficiales';render()">🏛️ Solo de examen <small>${info.oficiales}</small></button></div>`:''}
    ${nt.tipo==='anio'?`<label class="lb">Convocatoria</label><div class="anios">${Object.keys(info.anios).sort().reverse().map(y=>`<button class="chip ${nt.anio===y?'on':''}" onclick="S.nt.anio='${y}';render()">📜 ${y} <small>${info.anios[y]} preg.</small></button>`).join('')}</div><p class="sub mt">Las preguntas de ese examen en su orden original, en modo examen, con tiempo proporcional (3 h por cada 100) y penalización. Faltan las que tenían figura o respuesta dudosa.</p>`:''}
-   ${nt.tipo==='temas'?`<label class="lb">Bloques</label><div class="row">${Object.entries(info.bloques).map(([k,b])=>{const ts=con.filter(t=>t.bloque===k);const on=ts.length&&ts.every(t=>nt.sel.has(t.t));
-      return`<button class="chip bqc ${on?'on':''}" style="--c:${BC[k]}" ${ts.length?'':'disabled'} onclick="selBloque('${k}')">${esc(b.nombre)} <small>${so?ts.reduce((a,t)=>a+t.of,0):b.n}</small></button>`}).join('')}
-      <button class="chip" onclick="S.nt.sel=new Set();render()">Limpiar</button></div>
-     <label class="lb">Temas con preguntas <small class="leyl">· <span class="lei ok">✓</span> leído · <span class="lei">📖 40%</span> empezado</small></label><div class="row">${con.length?(AV=>con.map(t=>{const v=AV[t.t]||0,l=v>=.999?`<span class="lei ok" title="Teoría leída">✓</span>`:v>0?`<span class="lei" title="Teoría leída al ${Math.round(v*100)} %">📖${Math.round(v*100)}%</span>`:'';return`<button class="chip bqc ${nt.sel.has(t.t)?'on':''} ${v>=.999?'leido':''}" style="--c:${BC[t.bloque]}" onclick="selTema('${t.t}')">${l}${t.t} ${so?'':`<small>${t.n}</small>`}${t.of?`<small class="of" title="${t.of} preguntas de examen">🏛️${t.of}</small>`:''}</button>`}).join(''))(window.EST?.avances?.()||{}):'<span class="bad">No hay preguntas en la carpeta banco/.</span>'}</div>`:''}
+   ${nt.tipo==='temas'?`<div class="row" style="align-items:baseline"><label class="lb" style="margin-bottom:0">Temas con preguntas <small class="leyl">· <span class="lei ok">✓</span> leído · <span class="lei">📖 40%</span> empezado · toca el nombre de un bloque para elegirlo entero</small></label><span class="sp"></span><button class="chip" onclick="S.nt.sel=new Set();render()">Limpiar selección</button></div>
+     ${con.length?(AV=>`<div class="bqbox-w">${Object.entries(info.bloques).map(([k,b])=>{const ts=con.filter(t=>t.bloque===k);if(!ts.length)return'';const on=ts.every(t=>nt.sel.has(t.t)),ns=ts.filter(t=>nt.sel.has(t.t)).length;
+      return`<div class="bqbox" style="--c:${BC[k]}"><button class="bqtit ${on?'on':''}" onclick="selBloque('${k}')" title="${on?'Quitar':'Elegir'} todo el bloque">${on?'☑':'☐'} ${esc(b.nombre)} <small>${ts.length} temas · ${so?ts.reduce((a,t)=>a+t.of,0):b.n} preg.${ns?` · ${ns} elegidos`:''}</small></button><div class="row">${ts.map(t=>{const v=AV[t.t]||0,l=v>=.999?`<span class="lei ok" title="Teoría leída">✓</span>`:v>0?`<span class="lei" title="Teoría leída al ${Math.round(v*100)} %">📖${Math.round(v*100)}%</span>`:'';return`<button class="chip bqc ${nt.sel.has(t.t)?'on':''} ${v>=.999?'leido':''}" onclick="selTema('${t.t}')">${l}${t.t} ${so?'':`<small>${t.n}</small>`}${t.of?`<small class="of" title="${t.of} preguntas de examen">🏛️${t.of}</small>`:''}</button>`}).join('')}</div></div>`}).join('')}${(()=>{const sin=con.filter(t=>!info.bloques[t.bloque]);return sin.length?`<div class="bqbox"><div class="bqtit">Otros</div><div class="row">${sin.map(t=>`<button class="chip bqc ${nt.sel.has(t.t)?'on':''}" onclick="selTema('${t.t}')">${t.t}</button>`).join('')}</div></div>`:''})()}</div>`)(window.EST?.avances?.()||{}):'<span class="bad">No hay preguntas en la carpeta banco/.</span>'}`:''}
    ${nt.tipo!=='simulacro'&&nt.tipo!=='anio'?`<label class="lb">Modo</label><div class="seg"><button class="${nt.modo==='estudio'?'on':''}" onclick="S.nt.modo='estudio';render()">Estudio · feedback al instante</button><button class="${nt.modo==='examen'?'on':''}" onclick="S.nt.modo='examen';render()">Examen · corrige al final</button></div>
     <label class="lb">Número de preguntas</label><div class="row">${[10,20,40,0].map(n=>`<button class="chip ${nt.n===n?'on':''}" onclick="S.nt.n=${n};render()">${n||'Todas'}</button>`).join('')}
      <input type="number" min="1" placeholder="otro" onchange="S.nt.n=+this.value||20;render()"></div>`:
@@ -309,8 +319,7 @@ function vQuiz(){
     <div class="row"><span class="badge">Pregunta ${q.i+1} de ${q.qs.length}</span><span class="badge tb" style="--c:${bcol(p.tema)}">${p.tema}</span>${p.pagina?`<span class="badge">pág. ${p.pagina}</span>`:''}${p.oficial?`<span class="sello" title="Pregunta oficial de examen: ${esc(p.oficial)}">🏛️ Pregunta de examen <small>${esc(p.oficial.replace(/\/\d+/g,''))}</small></span>`:''}<span class="sp"></span>${est&&(q.st||0)>=3?`<span class="fire">🔥 ${q.st} seguidas</span>`:''}</div>
     ${p.nota?`<div class="nota">${esc(p.nota)}</div>`:''}
     <div class="qtext">${esc(p.enunciado)}</div>${p.img?`<img class="qimg" src="${p.img}" alt="Figura de la pregunta">`:''}
-    ${p.ops.map((o,j)=>`<button class="opt ${cls(j)}" ${est&&fb?'disabled':''} onclick="elegir(${j})"><span class="l">${L[j]}</span><span>${esc(o)}</span></button>`).join('')}
-    ${est&&fb&&fb.explicacion?`<div class="expl">💡 ${expl(fb.explicacion)}</div>`:''}
+    ${(eo=>p.ops.map((o,j)=>`<button class="opt ${cls(j)} ${eo?'conx':''}" ${est&&fb?'disabled':''} onclick="elegir(${j})"><span class="l">${L[j]}</span><span>${esc(o)}</span></button>${oexp(eo,j,fb&&fb.cor)}`).join('')+(est&&fb&&fb.explicacion?(eo?(eo.resto?`<div class="expl">${expl(eo.resto)}</div>`:''):`<div class="expl">💡 ${expl(fb.explicacion)}</div>`):''))(est&&fb&&fb.explicacion?explOp(fb.explicacion,fb.ord):null)}
     <div class="row" style="margin-top:20px"><button class="btn" ${q.i?'':'disabled'} onclick="ir(${q.i-1})">← Anterior</button>
      ${!est&&m!=null?'<button class="btn" onclick="elegir('+m+')">Borrar respuesta</button>':''}<span class="sp"></span>
      ${q.i<q.qs.length-1?`<button class="btn pri" onclick="ir(${q.i+1})">Siguiente →</button>`:`<button class="btn pri" onclick="terminar()">Terminar y corregir</button>`}</div>
@@ -365,9 +374,7 @@ function renderRev(){
   $('#rev').innerHTML=det.map((d,i)=>({d,i})).filter(({d})=>f==='all'||estado(d)===f).map(({d,i})=>`<div class="rev ${estado(d)}">
    <div class="row"><span class="badge">#${i+1}</span><span class="badge tb" style="--c:${bcol(d.tema)}">${d.tema}${d.pagina?' · pág. '+d.pagina:''}</span>${d.oficial?`<span class="sello" style="animation:none">🏛️ Examen <small>${esc(d.oficial)}</small></span>`:''}</div>
    ${d.nota?`<div class="nota">${esc(d.nota)}</div>`:''}<div style="font-weight:600;margin:8px 0">${esc(d.enunciado)}</div>${d.img?`<img class="qimg" src="${d.img}" alt="Figura de la pregunta">`:''}
-   ${d.ops.map((o,j)=>`<div class="o ${j===d.cor?'c':j===d.marca?'w':''}">${L[j]}) ${esc(o)}${j===d.cor?' ✓':j===d.marca?' ✗ tu respuesta':''}</div>`).join('')}
-   ${d.marca==null?'<div style="color:var(--mid);margin-top:6px;font-size:13px">Sin responder</div>':''}
-   ${d.expl?`<div class="expl" style="margin-top:10px">💡 ${expl(d.expl)}</div>`:''}</div>`).join('')||'<div class="empty">Nada que mostrar con este filtro.</div>';
+   ${(eo=>d.ops.map((o,j)=>`<div class="o ${j===d.cor?'c':j===d.marca?'w':''}">${L[j]}) ${esc(o)}${j===d.cor?' ✓':j===d.marca?' ✗ tu respuesta':''}</div>${oexp(eo,j,d.cor)}`).join('')+(d.marca==null?'<div style="color:var(--mid);margin-top:6px;font-size:13px">Sin responder</div>':'')+(d.expl?(eo?(eo.resto?`<div class="expl" style="margin-top:10px">${expl(eo.resto)}</div>`:''):`<div class="expl" style="margin-top:10px">💡 ${expl(d.expl)}</div>`):''))(explOp(d.expl,d.ord))}</div>`).join('')||'<div class="empty">Nada que mostrar con este filtro.</div>';
 }
 
 /* ---------- historial ---------- */

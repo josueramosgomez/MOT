@@ -54,7 +54,7 @@ function reparto(pool,n,h){const g={};pool.forEach(p=>(g[p.tema]??=[]).push(p));
   ex.sort((a,b)=>b.r-a.r||(w[b.t]||1)-(w[a.t]||1));for(const e of ex){if(falta-dado<=0)break;if(q[e.t]<g[e.t].length){q[e.t]++;dado++}}
   falta-=dado}
  const res=ts.flatMap(t=>elegir(g[t],q[t],h));for(let i=res.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[res[i],res[j]]=[res[j],res[i]]}return res}
-const prep=p=>{const o=[0,1,2,3].sort(()=>Math.random()-.5);return{...p,ops:o.map(i=>p.opciones[i]),cor:o.indexOf(p.correcta)}};
+const prep=p=>{const o=[0,1,2,3].sort(()=>Math.random()-.5);return{...p,ops:o.map(i=>p.opciones[i]),cor:o.indexOf(p.correcta),ord:o}};
 // ---------- API (mismos formatos que app.py)
 const anios=p=>[...new Set((p.oficial||'').split('·').map(r=>r.trim().split('/')[0]).filter(Boolean))];
 function aInfo(){const cont={},cof={},yrs={},h=histPreg();Z.pregs.forEach(p=>{cont[p.tema]=(cont[p.tema]||0)+1;if(p.oficial){cof[p.tema]=(cof[p.tema]||0)+1;anios(p).forEach(y=>yrs[y]=(yrs[y]||0)+1)}});const bloques={};
@@ -71,12 +71,12 @@ function aStart(b){const h=histPreg(),cfg=Z.config,tipo=b.tipo,solo=b.origen=='o
  if(!lista.length)throw Err('No hay preguntas para esa seleccion.');
  const qs=lista.map(prep),sid=crypto.randomUUID();SES.set(sid,{titulo,modo,qs,t0:Date.now()});
  return{sid,titulo,modo,limite,qs:qs.map(q=>({id:q.id,tema:q.tema,pagina:q.pagina,enunciado:q.enunciado,ops:q.ops,oficial:q.oficial,nota:q.nota,img:q.img}))}}
-function aAnswer(b){const s=SES.get(b.sid);if(!s)throw Err('Sesion no encontrada');const q=s.qs[+b.i];return{cor:q.cor,explicacion:q.explicacion}}
+function aAnswer(b){const s=SES.get(b.sid);if(!s)throw Err('Sesion no encontrada');const q=s.qs[+b.i];return{cor:q.cor,explicacion:q.explicacion,ord:q.ord}}
 function resumen(s,i){const ex=Z.config.examen,n=s.aciertos+s.errores+s.blancos;return{i,fecha:s.fecha,tipo:s.tipo,modo:s.modo,n,aciertos:s.aciertos,errores:s.errores,blancos:s.blancos,minutos:s.minutos,nota:s.nota,pct:n?Math.round(1000*s.aciertos/n)/10:0,apto:s.nota>=ex.puntos_aprobado,detalle:!!(s.detalle&&s.detalle.length),reto:!!s.reto||/^Reto /.test(s.tipo||'')}}
 async function aFinish(b){const s=SES.get(b.sid);if(!s)throw Err('Sesion no encontrada');SES.delete(b.sid);const ex=Z.config.examen,rr=b.respuestas||[],k=Math.min(s.qs.length,rr.length),rs=s.qs.slice(0,k).map((p,i)=>[p,rr[i]]);
  const ac=rs.filter(([p,m])=>m!=null&&m==p.cor).length,er=rs.filter(([p,m])=>m!=null&&m!=p.cor).length,bl=rs.filter(([p,m])=>m==null).length,n=rs.length||1;
  const nota=+(Math.max(0,ac-er*ex.penalizacion_por_error)*ex.puntos_maximos/n).toFixed(2);
- const detalle=rs.map(([p,m])=>({id:p.id,tema:p.tema,pagina:p.pagina,enunciado:p.enunciado,ops:p.ops,cor:p.cor,marca:m??null,expl:p.explicacion,oficial:p.oficial||'',nota:p.nota||'',img:p.img||''}));
+ const detalle=rs.map(([p,m])=>({id:p.id,tema:p.tema,pagina:p.pagina,enunciado:p.enunciado,ops:p.ops,cor:p.cor,ord:p.ord,marca:m??null,expl:p.explicacion,oficial:p.oficial||'',nota:p.nota||'',img:p.img||''}));
  const ses={id:crypto.randomUUID(),fecha:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,19),tipo:s.titulo,modo:s.modo,aciertos:ac,errores:er,blancos:bl,nota,minutos:+((Date.now()-s.t0)/6e4).toFixed(1),detalle};
  Z.mine.sesiones.push(ses);await guardar();
  const por={};for(const[p,m]of rs){const d=por[p.tema]??={tema:p.tema,ac:0,er:0,bl:0};d[m==null?'bl':m==p.cor?'ac':'er']++}
