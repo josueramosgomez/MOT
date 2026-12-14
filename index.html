@@ -141,6 +141,7 @@ body.dk .meter{background:linear-gradient(90deg,#4c1d1d 0 50%,#4a3a0c 50% 60%,#1
 .oexp{font-size:13.5px;line-height:1.45;margin:-4px 0 10px 14px;padding:7px 12px;border-left:3px solid;border-radius:0 8px 8px 0}
 .oexp.c{border-color:var(--good);background:var(--goodbg);color:var(--tx)}.oexp.w{border-color:#94a3b8;background:color-mix(in srgb,#94a3b8 10%,var(--card));color:var(--tx)}
 .rev .oexp{margin:2px 0 8px 14px}.expl{white-space:pre-line}
+.btn.iaqb{border-color:#7c3aed66;color:#6d28d9;background:#7c3aed0d}.btn.iaqb:hover{background:#7c3aed1f}
 </style>
 </head>
 <body>
@@ -327,7 +328,7 @@ function vQuiz(){
     <div class="qtext">${esc(p.enunciado)}</div>${p.img?`<img class="qimg" src="${p.img}" alt="Figura de la pregunta">`:''}
     ${(eo=>p.ops.map((o,j)=>`<button class="opt ${cls(j)} ${eo?'conx':''}" ${est&&fb?'disabled':''} onclick="elegir(${j})"><span class="l">${L[j]}</span><span>${esc(o)}</span></button>${oexp(eo,j,fb&&fb.cor)}`).join('')+(est&&fb&&fb.explicacion?(eo?(eo.resto?`<div class="expl">${expl(eo.resto)}</div>`:''):`<div class="expl">💡 ${expl(fb.explicacion)}</div>`):''))(est&&fb&&fb.explicacion?explOp(fb.explicacion,fb.ord):null)}
     <div class="row" style="margin-top:20px"><button class="btn" ${q.i?'':'disabled'} onclick="ir(${q.i-1})">← Anterior</button>
-     ${!est&&m!=null?'<button class="btn" onclick="elegir('+m+')">Borrar respuesta</button>':''}<span class="sp"></span>
+     ${!est&&m!=null?'<button class="btn" onclick="elegir('+m+')">Borrar respuesta</button>':''}${est&&window.EST?.iaTest?`<button class="btn iaqb" onclick="iaQ()">🤖 Pregúntale a la IA</button>`:''}<span class="sp"></span>
      ${q.i<q.qs.length-1?`<button class="btn pri" onclick="ir(${q.i+1})">Siguiente →</button>`:`<button class="btn pri" onclick="terminar()">Terminar y corregir</button>`}</div>
   </div>
   <div class="card"><h2>Preguntas</h2><div class="navgrid">${q.qs.map((qq,k)=>{const f=q.fb[k];let c=q.resp[k]!=null?(est&&f?(q.resp[k]===f.cor?'ok':'ko'):'ans'):'';
@@ -372,6 +373,8 @@ function vRes(r,recien){
   <div class="row mt"><button class="btn pri" onclick="go('nuevo')">Nuevo test</button><button class="btn" onclick="go('panel')">Ir al panel</button><button class="btn" onclick="go('hist')">Historial</button></div>`;
 }
 const estado=d=>d.marca==null?'bl':d.marca===d.cor?'ok':'ko';
+function iaQ(){const q=S.q,p=q.qs[q.i],fb=q.fb[q.i];EST.iaTest({id:p.id,tema:p.tema,enunciado:p.enunciado,ops:p.ops,oficial:p.oficial,fase:fb?'despues':'antes',cor:fb?fb.cor:null,marca:q.resp[q.i],expl:fb?fb.explicacion:''})}
+function iaR(i){const d=S.res.detalle[i];EST.iaTest({id:d.id||('r'+i),tema:d.tema,enunciado:d.enunciado,ops:d.ops,oficial:d.oficial,fase:'despues',cor:d.cor,marca:d.marca,expl:d.expl})}
 function renderRev(){
   const det=S.res.detalle,f=S.rf;
   const cnt={all:det.length,ko:det.filter(d=>estado(d)==='ko').length,bl:det.filter(d=>estado(d)==='bl').length,ok:det.filter(d=>estado(d)==='ok').length};
@@ -380,7 +383,7 @@ function renderRev(){
   $('#rev').innerHTML=det.map((d,i)=>({d,i})).filter(({d})=>f==='all'||estado(d)===f).map(({d,i})=>`<div class="rev ${estado(d)}">
    <div class="row"><span class="badge">#${i+1}</span><span class="badge tb" style="--c:${bcol(d.tema)}">${d.tema}${d.pagina?' · pág. '+d.pagina:''}</span>${d.oficial?`<span class="sello" style="animation:none">🏛️ Examen <small>${esc(d.oficial)}</small></span>`:''}</div>
    ${d.nota?`<div class="nota">${esc(d.nota)}</div>`:''}<div style="font-weight:600;margin:8px 0">${esc(d.enunciado)}</div>${d.img?`<img class="qimg" src="${d.img}" alt="Figura de la pregunta">`:''}
-   ${(eo=>d.ops.map((o,j)=>`<div class="o ${j===d.cor?'c':j===d.marca?'w':''}">${L[j]}) ${esc(o)}${j===d.cor?' ✓':j===d.marca?' ✗ tu respuesta':''}</div>${oexp(eo,j,d.cor)}`).join('')+(d.marca==null?'<div style="color:var(--mid);margin-top:6px;font-size:13px">Sin responder</div>':'')+(d.expl?(eo?(eo.resto?`<div class="expl" style="margin-top:10px">${expl(eo.resto)}</div>`:''):`<div class="expl" style="margin-top:10px">💡 ${expl(d.expl)}</div>`):''))(explOp(d.expl,d.ord))}</div>`).join('')||'<div class="empty">Nada que mostrar con este filtro.</div>';
+   ${(eo=>d.ops.map((o,j)=>`<div class="o ${j===d.cor?'c':j===d.marca?'w':''}">${L[j]}) ${esc(o)}${j===d.cor?' ✓':j===d.marca?' ✗ tu respuesta':''}</div>${oexp(eo,j,d.cor)}`).join('')+(d.marca==null?'<div style="color:var(--mid);margin-top:6px;font-size:13px">Sin responder</div>':'')+(d.expl?(eo?(eo.resto?`<div class="expl" style="margin-top:10px">${expl(eo.resto)}</div>`:''):`<div class="expl" style="margin-top:10px">💡 ${expl(d.expl)}</div>`):''))(explOp(d.expl,d.ord))}${window.EST?.iaTest?`<div style="margin-top:10px"><button class="btn iaqb" onclick="iaR(${i})">🤖 Pregúntale a la IA</button></div>`:''}</div>`).join('')||'<div class="empty">Nada que mostrar con este filtro.</div>';
 }
 
 /* ---------- historial ---------- */
