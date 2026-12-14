@@ -75,7 +75,7 @@ function aStart(b){const h=histPreg(),cfg=Z.config,tipo=b.tipo,solo=b.origen=='o
  else{let pool;if(tipo=='aleatorio'){pool=Z.pregs;titulo='Aleatorias'}else if(tipo=='falladas'){pool=Z.pregs.filter(p=>h[p.id]?.ultimo=='fallo');titulo='Falladas'}
   else{const sel=new Set((b.seleccion||[]).map(codTema));pool=Z.pregs.filter(p=>sel.has(p.tema));titulo=sel.size>0&&sel.size<=3?'Tema '+[...sel].sort().join(', '):sel.size+' temas'}
   pool=pool.filter(OF);if(solo)titulo='🏛️ '+titulo+' · solo de examen';titulo+=SUF;if(!pool.length)throw Err(TS?'No hay preguntas de los temas estudiados':'No hay preguntas');
-  lista=tipo=='temas'?reparto(pool,n>0?n:pool.length,h):elegir(pool,n>0?n:pool.length,h)}
+  lista=tipo=='temas'?reparto(pool,n>0?n:pool.length,h):elegir(pool,n>0?n:pool.length,h);limite=Math.round(cfg.examen.minutos*60*lista.length/100)}
  if(!lista.length)throw Err('No hay preguntas para esa seleccion.');
  const qs=lista.map(prep),sid=crypto.randomUUID();SES.set(sid,{titulo,modo,qs,t0:Date.now()});
  return{sid,titulo,modo,limite,qs:qs.map(q=>({id:q.id,tema:q.tema,pagina:q.pagina,enunciado:q.enunciado,ops:q.ops,oficial:q.oficial,nota:q.nota,img:q.img}))}}

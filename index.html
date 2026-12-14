@@ -290,7 +290,7 @@ async function vNuevo(){
     <label class="lb">Número de preguntas</label><div class="row">${[10,20,40,0].map(n=>`<button class="chip ${nt.n===n?'on':''}" onclick="S.nt.n=${n};render()">${n||'Todas'}</button>`).join('')}
      <input type="number" min="1" placeholder="otro" onchange="S.nt.n=+this.value||20;render()"></div>`:
     nt.tipo==='anio'?'':`<p class="sub mt">Reparto oficial por bloques, con límite de tiempo y penalización de ${(info.examen.penalizacion_por_error).toFixed(2)} por error. Las respuestas se corrigen al terminar.</p>`}
-   <div class="row" style="margin-top:28px"><button class="btn pri big" ${ok?'':'disabled'} onclick="empezar()">Empezar${nn?` · ${nn} preguntas`:''}</button>
+   <div class="row" style="margin-top:28px"><button class="btn pri big" ${ok?'':'disabled'} onclick="empezar()">Empezar${nn?` · ${nn} preguntas · ⏱ ${fmt(nn*info.examen.minutos*60/100)}`:''}</button>
     ${nt.tipo==='temas'&&!nt.sel.size?'<span style="color:var(--mut)">Selecciona al menos un tema</span>':''}</div>
   </div>`;
 }
@@ -311,7 +311,9 @@ function stopTimer(){clearInterval(timer);timer=null}
 function tick(){
   stopTimer();const q=S.q;if(!q)return;
   const f=()=>{const el=$('#timer');if(!el)return;const t=(Date.now()-q.t0)/1000;
-    if(q.limite){const r=q.limite-t;el.textContent='⏱ '+fmt(r);el.classList.toggle('warn',r<600);if(r<=0){stopTimer();toast('Se acabó el tiempo');terminar(true)}}
+    if(q.limite){const r=q.limite-t;el.title=`Tiempo de examen: ${fmt(q.limite)} para ${q.qs.length} preguntas (${fmt(q.limite/q.qs.length)} min:s por pregunta)`;
+      if(r>0){el.textContent='⏱ '+fmt(r);el.classList.toggle('warn',r<Math.min(600,q.limite*.1))}
+      else{el.innerHTML=`⏱ 0:00 <small style="font-weight:500">· +${fmt(-r)}</small>`;el.classList.add('warn','fin');if(!q.avisoT){q.avisoT=1;toast('⏰ Se acabó el tiempo del examen. Puedes seguir contestando.')}}}
     else el.textContent='⏱ '+fmt(t)};
   f();timer=setInterval(f,1000);
 }
