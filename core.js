@@ -57,16 +57,24 @@ function reparto(pool,n,h){const g={};pool.forEach(p=>(g[p.tema]??=[]).push(p));
 const prep=p=>{const o=[0,1,2,3].sort(()=>Math.random()-.5);return{...p,ops:o.map(i=>p.opciones[i]),cor:o.indexOf(p.correcta),ord:o}};
 // ---------- API (mismos formatos que app.py)
 const anios=p=>[...new Set((p.oficial||'').split('·').map(r=>r.trim().split('/')[0]).filter(Boolean))];
-function aInfo(){const cont={},cof={},yrs={},h=histPreg();Z.pregs.forEach(p=>{cont[p.tema]=(cont[p.tema]||0)+1;if(p.oficial){cof[p.tema]=(cof[p.tema]||0)+1;anios(p).forEach(y=>yrs[y]=(yrs[y]||0)+1)}});const bloques={};
+function aInfo(){const cont={},cof={},yrs={},cfa={},h=histPreg();Z.pregs.forEach(p=>{cont[p.tema]=(cont[p.tema]||0)+1;if(h[p.id]?.ultimo=='fallo')cfa[p.tema]=(cfa[p.tema]||0)+1;if(p.oficial){cof[p.tema]=(cof[p.tema]||0)+1;anios(p).forEach(y=>yrs[y]=(yrs[y]||0)+1)}});const bloques={};
  for(const[b,d]of Object.entries(Z.config.bloques))bloques[b]={...d,n:Z.pregs.filter(p=>p.bloque==b).length};
- return{total:Z.pregs.length,oficiales:Z.pregs.filter(p=>p.oficial).length,anios:yrs,bloques,examen:Z.config.examen,avisos:Z.avisos,temas:Object.entries(Z.mapa).sort((x,y)=>cmp(x[0],y[0])).map(([t,b])=>({t,bloque:b,n:cont[t]||0,of:cof[t]||0})),falladas:Z.pregs.filter(p=>h[p.id]?.ultimo=='fallo').length}}
-function aStart(b){const h=histPreg(),cfg=Z.config,tipo=b.tipo,solo=b.origen=='oficiales',OF=p=>!solo||!!p.oficial;let modo=b.modo||'estudio',titulo,lista=[],limite=null;const n=parseInt(b.n)||20;
+ return{total:Z.pregs.length,oficiales:Z.pregs.filter(p=>p.oficial).length,anios:yrs,bloques,examen:Z.config.examen,avisos:Z.avisos,temas:Object.entries(Z.mapa).sort((x,y)=>cmp(x[0],y[0])).map(([t,b])=>({t,bloque:b,n:cont[t]||0,of:cof[t]||0,fa:cfa[t]||0})),falladas:Z.pregs.filter(p=>h[p.id]?.ultimo=='fallo').length}}
+function aStart(b){const h=histPreg(),cfg=Z.config,tipo=b.tipo,solo=b.origen=='oficiales',OFo=p=>!solo||!!p.oficial,TS=Array.isArray(b.temas)?new Set(b.temas.map(codTema)):null,OF=p=>OFo(p)&&(!TS||TS.has(p.tema)),SUF=TS?' · temas estudiados':'';let modo=b.modo||'estudio',titulo,lista=[],limite=null;const n=parseInt(b.n)||20;
  if(tipo=='anio'){const y=String(b.anio),num=p=>{const r=(p.oficial||'').split('·').map(x=>x.trim()).find(x=>x.split('/')[0]==y);return r?+r.split('/')[1]:null};
   lista=Z.pregs.filter(p=>num(p)!=null).sort((a,c)=>num(a)-num(c));modo='examen';titulo='Examen real '+y;limite=Math.round(cfg.examen.minutos*60*lista.length/100)}
- else if(tipo=='simulacro'){modo='examen';titulo=solo?'Simulacro solo con preguntas de examen':'Simulacro oficial';limite=cfg.examen.minutos*60;for(const[blq,d]of Object.entries(cfg.bloques))lista.push(...elegir(Z.pregs.filter(p=>p.bloque==blq&&OF(p)),d.preguntas_examen,h))}
+ else if(tipo=='simulacro'){modo='examen';titulo=solo?'Simulacro solo con preguntas de examen':'Simulacro oficial';limite=cfg.examen.minutos*60;
+  if(!TS){for(const[blq,d]of Object.entries(cfg.bloques))lista.push(...elegir(Z.pregs.filter(p=>p.bloque==blq&&OF(p)),d.preguntas_examen,h))}
+  else{/* solo temas estudiados: mismas 100 preguntas, repartidas por el peso oficial de los bloques que tienen temas estudiados (resto mayor) y, dentro de cada bloque, en proporción a las preguntas de examen de cada tema */
+   const tot=Object.values(cfg.bloques).reduce((a,d)=>a+d.preguntas_examen,0),bl=Object.entries(cfg.bloques).map(([k,d])=>({k,w:d.preguntas_examen,pool:Z.pregs.filter(p=>p.bloque==k&&OF(p))})).filter(x=>x.pool.length);
+   if(!bl.length)throw Err('No hay preguntas de los temas estudiados');let W=bl.reduce((a,x)=>a+x.w,0),falta=Math.min(tot,bl.reduce((a,x)=>a+x.pool.length,0));
+   bl.forEach(x=>{x.q=0});while(falta>0){const act=bl.filter(x=>x.q<x.pool.length);if(!act.length)break;W=act.reduce((a,x)=>a+x.w,0);const exa=act.map(x=>({x,v:falta*x.w/W}));let dado=0;exa.forEach(e=>{const f=Math.min(Math.floor(e.v),e.x.pool.length-e.x.q);e.x.q+=f;dado+=f;e.r=e.v-Math.floor(e.v)});
+    if(!dado){exa.sort((a,c)=>c.r-a.r||c.x.w-a.x.w);for(const e of exa){if(dado>=falta)break;if(e.x.q<e.x.pool.length){e.x.q++;dado++}}}falta-=dado}
+   for(const x of bl)lista.push(...reparto(x.pool,x.q,h));const nn=lista.length;limite=Math.round(cfg.examen.minutos*60*nn/tot)}
+  titulo+=SUF}
  else{let pool;if(tipo=='aleatorio'){pool=Z.pregs;titulo='Aleatorias'}else if(tipo=='falladas'){pool=Z.pregs.filter(p=>h[p.id]?.ultimo=='fallo');titulo='Falladas'}
   else{const sel=new Set((b.seleccion||[]).map(codTema));pool=Z.pregs.filter(p=>sel.has(p.tema));titulo=sel.size>0&&sel.size<=3?'Tema '+[...sel].sort().join(', '):sel.size+' temas'}
-  pool=pool.filter(OF);if(solo)titulo='🏛️ '+titulo+' · solo de examen';
+  pool=pool.filter(OF);if(solo)titulo='🏛️ '+titulo+' · solo de examen';titulo+=SUF;if(!pool.length)throw Err(TS?'No hay preguntas de los temas estudiados':'No hay preguntas');
   lista=tipo=='temas'?reparto(pool,n>0?n:pool.length,h):elegir(pool,n>0?n:pool.length,h)}
  if(!lista.length)throw Err('No hay preguntas para esa seleccion.');
  const qs=lista.map(prep),sid=crypto.randomUUID();SES.set(sid,{titulo,modo,qs,t0:Date.now()});
