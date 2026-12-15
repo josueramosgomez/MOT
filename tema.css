@@ -165,3 +165,7 @@ html body .tgrp>small{border-bottom:1px solid var(--bd);color:var(--ink)}
 html body .tile .tnd.alt,html body .legend .lgt.alt{color:var(--good)}html body .tile .tnd.med,html body .legend .lgt.med{color:#e0a91f}
 html body .tile .tnd.med,html body .legend .lgt.med{color:var(--ink)}
 html body .tgrp>small{border-bottom:2px solid color-mix(in srgb,var(--ink) 18%,var(--bd))}
+/* sello «Top»: de los 10 temas más preguntados en exámenes oficiales */
+.topx{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--bad);border:1.5px solid var(--bad);border-radius:5px;padding:0 4px;line-height:1.45;transform:rotate(-4deg)}
+.tile .topx{position:absolute;top:7px;right:7px}
+.tsh .topx{margin-left:2px}.tsel.on .topx{color:#fecaca;border-color:#fecaca}
