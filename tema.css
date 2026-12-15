@@ -163,3 +163,4 @@ html body .tgrp>small{display:block;padding-bottom:6px;margin-bottom:10px;border
 html body .tgrp{margin-bottom:18px}
 html body .tgrp>small{border-bottom:1px solid var(--bd);color:var(--ink)}
 html body .tile .tnd.alt,html body .legend .lgt.alt{color:var(--good)}html body .tile .tnd.med,html body .legend .lgt.med{color:#e0a91f}
+html body .tile .tnd.med,html body .legend .lgt.med{color:var(--ink)}
