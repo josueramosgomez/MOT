@@ -157,3 +157,9 @@ html body .tile:has(.tnd) .tof{padding-left:15px!important}
 html body .tile .tnd{font-size:10px;bottom:9px}.legend .lgt{font-size:10px}
 html body .tile .tnd{bottom:11px}
 html body .tile .tnd.baj,html body .legend .lgt.baj{color:var(--bad)}
+/* mapa: sin puntos en los bloques; línea de lado a lado bajo el nombre */
+html body .tgrp>small:before{display:none}
+html body .tgrp>small{display:block;padding-bottom:6px;margin-bottom:10px;border-bottom:2px solid var(--c)}
+html body .tgrp{margin-bottom:18px}
+html body .tgrp>small{border-bottom:1px solid var(--bd);color:var(--ink)}
+html body .tile .tnd.alt,html body .legend .lgt.alt{color:var(--good)}html body .tile .tnd.med,html body .legend .lgt.med{color:#e0a91f}
