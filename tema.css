@@ -154,3 +154,5 @@ html body .tile .ck2{display:none}
 .leyl .lgv{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--goodbg);border:1px solid color-mix(in srgb,var(--good) 45%,var(--bd));vertical-align:-2px;margin:0 2px}
 html body .tile .tnd{bottom:8px;left:8px;font-size:12.5px}
 html body .tile:has(.tnd) .tof{padding-left:15px!important}
+html body .tile .tnd{font-size:10px;bottom:9px}.legend .lgt{font-size:10px}
+html body .tile .tnd{bottom:11px}
