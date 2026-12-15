@@ -139,3 +139,8 @@ html body .tile.tl2.lei{background:var(--goodbg);border-color:color-mix(in srgb,
 html body .tile.lei .ck2{color:var(--good);font-size:12px;font-weight:800}
 html body .tsel.leido:not(.on){background:var(--goodbg);border-color:color-mix(in srgb,var(--good) 35%,var(--bd))}
 html body .tsel.leido:not(.on) .tsr.ok{background:#fff}
+/* acierto en tests: punto de color abajo a la izquierda en vez de franja */
+html body .tile.has.good,html body .tile.has.mid,html body .tile.has.bad{box-shadow:none}
+html body .tile.has.good::after,html body .tile.has.mid::after,html body .tile.has.bad::after{content:'';position:absolute;left:8px;bottom:9px;width:9px;height:9px;border-radius:50%;background:var(--good)}
+html body .tile.has.mid::after{background:#e0a91f}html body .tile.has.bad::after{background:var(--bad)}
+html body .tile.has.good .tof,html body .tile.has.mid .tof,html body .tile.has.bad .tof{padding-left:14px}
