@@ -182,3 +182,5 @@ html body .tgrp>small,html body .bqtit{border-bottom:2px solid var(--ac)}
 html body .tgrp>small,html body .bqtit{border-bottom:2px solid color-mix(in srgb,var(--ink) 18%,var(--bd))}
 /* verde de los números de nota y acierto del Panel = verde de «teoría leída» */
 html body .kpi .good{color:var(--ac)}
+/* Panel: los números grandes de Nota media y % de acierto siempre en el verde de «Teoría leída» */
+html body .kpi .kv .good,html body .kpi .kv .mid,html body .kpi .kv .bad{color:var(--ac)}
