@@ -170,8 +170,8 @@ body.dk .meter{background:linear-gradient(90deg,#4c1d1d 0 50%,#4a3a0c 50% 60%,#1
 const $=s=>document.querySelector(s), L='ABCD';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fecha=i=>new Date(i).toLocaleString('es-ES',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
-const BC={COM:'#8b7fd6',A:'#5b8def',B:'#2fa38f',C:'#e59a4b',D:'#d9789f'};
-const bcol=t=>BC[QZ.Z.mapa?.[t]]||'#64748b';
+const BC={COM:'var(--ink)',A:'var(--ink)',B:'var(--ink)',C:'var(--ink)',D:'var(--ink)'};
+const bcol=t=>'var(--ink)';
 function expl(t){let x=String(t||''),tr='';const i=x.search(/Truco:/);if(i>=0){tr=x.slice(i+6).trim();x=x.slice(0,i).trim()}
   let h=esc(x).replace(/^Ampliaci[oó]n \(ha salido en el examen y no viene en los apuntes\):?\s*/,'<span class="amp">➕ Ampliación · ha salido en examen</span> ');
   return h+(tr?`<span class="truco">🪄 Truco: ${esc(tr)}</span>`:'')}

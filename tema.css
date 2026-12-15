@@ -184,3 +184,7 @@ html body .tgrp>small,html body .bqtit{border-bottom:2px solid color-mix(in srgb
 html body .kpi .good{color:var(--ac)}
 /* Panel: los números grandes de Nota media y % de acierto siempre en el verde de «Teoría leída» */
 html body .kpi .kv .good,html body .kpi .kv .mid,html body .kpi .kv .bad{color:var(--ac)}
+/* sin colores de sección en toda la app */
+html body .prow .bq:before,html body .arbq>summary:before,html body .bqst>summary:before,html body .tgrp>small:before,html body .bqtit:before{display:none!important}
+html body .bqst>summary .bqd,html body .bqst .bqd{display:none}
+html body .arbq li.yo>a{background:var(--ink)}
