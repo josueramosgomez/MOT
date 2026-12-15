@@ -12,6 +12,20 @@ let ST={v:'home'},FOCO=null,CALAB=false;
 
 /* ============ estilos ============ */
 const css=document.createElement('style');css.textContent=`
+.esw{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px;align-items:start}.esm{min-width:0}
+.arb{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 10px 12px;font-size:13.5px}
+.arbd>summary{font-weight:800;cursor:pointer;padding:2px 4px 8px;list-style:none}.arbd>summary::-webkit-details-marker{display:none}
+.arbq{border-left:3px solid var(--c);border-radius:0 8px 8px 0;margin:6px 0;background:color-mix(in srgb,var(--c) 5%,transparent)}
+.arbq>summary{cursor:pointer;font-weight:700;color:var(--c);padding:6px 8px;font-size:13px}.arbq>summary small{color:var(--mut);font-weight:500}
+.arbq ul{list-style:none;margin:0;padding:0 4px 6px}.arbq li>a{display:flex;gap:6px;align-items:baseline;padding:4px 6px;border-radius:7px;cursor:pointer;color:var(--tx)}
+.arbq li>a:hover{background:color-mix(in srgb,var(--c) 12%,transparent)}.arbq li.yo>a{background:var(--c);color:#fff}.arbq li.yo>a .at{color:#fffd}
+.arbq .at{color:var(--mut);flex:1;min-width:0;line-height:1.3}.arbq .at b{color:var(--tx)}.arbq li.yo>a .at b{color:#fff}
+.arbq .ai{min-width:26px;font-size:11px;font-weight:700;color:#7c3aed}.arbq .ai.ok{color:#16a34a}.arbq li.yo>a .ai{color:#fff}
+.arbq ol{list-style:none;margin:2px 0 6px 14px;padding:0 0 0 8px;border-left:2px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.arbq ol li a{display:flex;gap:6px;padding:3px 6px;border-radius:6px;cursor:pointer;font-size:12.5px;color:var(--tx)}.arbq ol li a span{min-width:16px;color:var(--mut)}.arbq ol li.ok a span{color:#16a34a;font-weight:700}
+.arbq ol li.yo a{background:color-mix(in srgb,var(--c) 18%,transparent);font-weight:700}
+@media(max-width:1099px){.esw{grid-template-columns:1fr}.arb{position:static;order:-1;max-height:none}.esm{order:1}}
+.vecg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 0}.btn.vec{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font-size:14px;font-weight:500;padding:8px 12px;line-height:1.3}.btn.vec small{color:var(--mut);font-size:11.5px;font-weight:700}.btn.vec.sig{align-items:flex-end;text-align:right}
 .es{font-size:var(--fs,17px)}.es .card{margin-bottom:14px}
 .es h1{font-size:26px}.es .sub{margin-bottom:16px}
 .es mark{background:#fde68a;color:#422006;border-radius:3px;padding:0 3px}
@@ -280,7 +294,7 @@ ${T.length?BLQS.map(([bk,bn])=>{const ts=T.filter(t=>BLQ(t.tema)==bk);if(!ts.len
  <div class=row style="margin-top:8px"><button class=btn onclick="EST.foco(15)">🍅 Bloque de foco 15 min</button><button class=btn onclick="EST.foco(25)">🍅 25 min</button></div></details></div>`}
 
 function vTema(){katexOn();const t=tema(ST.t);if(!t)return home();const S0=estado(),tot=t.partes.reduce((a,p)=>a+p.examen,0);
- return`<div class=es><p><button class=btn onclick="EST.home()">◀ Estudiar</button></p><h1>${esc(t.tema)} · ${esc(t.titulo)}</h1>
+ const V=vecinos();return`<div class=es><p><button class=btn onclick="EST.home()">◀ Estudiar</button></p>${V.ant||V.sig?`<div class=vecg>${V.ant?`<button class="btn vec" onclick="EST.tema('${V.ant.tema}')"><small>← Tema anterior</small><span><b>${V.ant.tema}</b> · ${esc(V.ant.titulo)}</span></button>`:'<span></span>'}${V.sig?`<button class="btn vec sig" onclick="EST.tema('${V.sig.tema}')"><small>Tema siguiente →</small><span><b>${V.sig.tema}</b> · ${esc(V.sig.titulo)}</span></button>`:''}</div>`:''}<h1 style="margin-top:12px">${esc(t.tema)} · ${esc(t.titulo)}</h1>
  ${t.frase?`<div class=frase>${rt(t.frase)}</div>`:''}${t.esfuerzo?`<div class="bx truco"><span class=bh>🎯 Dónde poner el esfuerzo</span>${rt(t.esfuerzo)}</div>`:''}
  <div class=card>${linea(resT(t,S0),1)}
   <div class=modo style="margin-top:14px"><button style="--c:#7c3aed" onclick="EST.teo('${t.tema}')"><b>📖 Teoría</b><small>Calienta y aprende, píldora a píldora. Cuenta solo con leerla.</small></button>
@@ -437,6 +451,13 @@ const fLarga=s=>new Date(s+'T12:00').toLocaleDateString('es-ES',{weekday:'long',
 const pcfg=()=>{const c=cfgs();return{fin:c.pfin||'2027-01-29',h:+c.ph||5.5,orden:String(c.porden||'B C D A COM ANE').toUpperCase().split(/[\s,;]+/).filter(Boolean)}};
 const diaOn=(s,dov)=>{if(s in dov)return dov[s];const w=new Date(s+'T12:00').getDay();return w>0&&w<6&&!FEST[s]};
 /* avance de un tema: teoría de la app (o marcado leído); sin archivo de estudio, solo «leído» */
+/* Árbol navegador de temas (a la derecha en el tema y en sus apartados) */
+let ARB_AB={};
+function arbol(){const T=temario(),S0=estado(),cur=ST.t,bc=typeof BC!='undefined'?BC:{};
+ return BLQS.map(([bk,bn])=>{const ts=T.filter(t=>BLQ(t.tema)==bk);if(!ts.length)return'';const open=ARB_AB[bk]??ts.some(t=>t.tema==cur);
+  return`<details class=arbq style="--c:${bc[bk]||'#64748b'}" ${open?'open':''} ontoggle="EST.arbTog('${bk}',this.open)"><summary>${esc(bn.replace(/^[A-D]\) /,m=>m))} <small>${ts.filter(t=>resT(t,S0).teo>=1).length}/${ts.length}</small></summary><ul>${ts.map(t=>{const v=resT(t,S0).teo,yo=t.tema==cur;
+   return`<li class="${yo?'yo':''}"><a onclick="EST.tema('${t.tema}')" title="${esc(t.titulo)}"><span class="ai ${v>=1?'ok':''}">${v>=1?'✓':v>0?Math.round(v*100)+'%':''}</span><span class=at><b>${t.tema}</b> · ${esc(t.titulo)}</span></a>${yo?`<ol>${t.partes.map((p,i)=>`<li class="${ST.v=='parte'&&p.id==ST.p?'yo':''} ${teoP(p,S0)>=1?'ok':''}"><a onclick="EST.parte('${t.tema}','${p.id}','teo')"><span>${teoP(p,S0)>=1?'✓':i+1}</span>${esc(plain(p.titulo))}</a></li>`).join('')}</ol>`:''}</li>`}).join('')}</ul></details>`}).join('')}
+function vecinos(){const T=temario(),i=T.findIndex(t=>t.tema==ST.t);return{ant:i>0?T[i-1]:null,sig:i>=0&&i<T.length-1?T[i+1]:null}}
 function teoTema(t,S0){const T=tema(t);if(T)return resT(T,S0).teo;return(S0.leido[t]||0)>(S0.borra[t]||0)?1:0}
 /* último punto de estudio (se sincroniza con los demás dispositivos) */
 const marcaUlt=m=>{Z().rev.ult={t:ST.t,p:ST.p,m,ts:Date.now()}};
@@ -551,6 +572,7 @@ const IA_API={
   C.push('Explica en el contexto de ese tema del temario de la oposición; no te vayas a otros temas salvo que haga falta.');
   SEC[k]={src:q,ctx:`${o.tema} · pregunta del test${o.oficial?' · 🏛️ '+o.oficial:''}`,test:C.join('\n'),chips:antes?[['💡 Dame una pista','Dame una pista para razonarla, sin decirme la respuesta.'],['📖 ¿Qué me están preguntando?','Explícame qué me pregunta el enunciado y los conceptos que necesito, sin decirme la respuesta.']]:[['✔ ¿Por qué es esa la correcta?','¿Por qué la correcta es la correcta?'+(o.marca!=null&&o.marca!=o.cor?' ¿Y por qué la mía está mal?':'')],['🔎 Explícame cada opción','Explícame cada opción: por qué es verdadera o falsa.'],['🧠 Un truco para recordarlo','Dame un truco corto para no fallar esto en el examen.']]};
   if(!IA.chats[k])IA.chats[k]={ctx:SEC[k].test,msgs:[]};IA.k=k;iaPanel();setTimeout(()=>document.getElementById('iain')?.focus(),50)},
+ arbTog(bk,o){ARB_AB[bk]=o},
  iaRapida(x){const k=IA.k;if(!k||IA.busy)return;IA.chats[k].msgs.push({r:'u',x});iaPide(k)},
  iaCierra(){IA.k=null;iaPanel()},
  iaEnvia(){const i=document.getElementById('iain'),x=(i?.value||'').trim(),k=IA.k;if(!x||IA.busy||!k)return;IA.chats[k].msgs.push({r:'u',x});iaPide(k)},
@@ -566,7 +588,8 @@ const IA_API={
  iaBorra(k){if(!confirm('¿Quitar la explicación guardada?'))return;const r=Z().rev;r.ia=r.ia||{};r.ia[k]={x:'',t:Date.now()};save();RR()}};
 
 /* ============ API pública ============ */
-window.vEstudio=()=>{if(!(QZ.Z&&QZ.Z.rev))return'<p class=sub>Cargando…</p>';const h=({home,tema:vTema,parte:vParte,ses:vSes,chul:vChul,rel:vRel}[ST.v]||home)();
+window.vEstudio=()=>{if(!(QZ.Z&&QZ.Z.rev))return'<p class=sub>Cargando…</p>';let h=({home,tema:vTema,parte:vParte,ses:vSes,chul:vChul,rel:vRel}[ST.v]||home)();
+ if((ST.v=='tema'||ST.v=='parte')&&tema(ST.t))h=`<div class=esw><div class=esm>${h}</div><aside class=arb><details class=arbd ${matchMedia('(min-width:1100px)').matches?'open':''}><summary>🗂️ Todos los temas</summary>${arbol()}</details></aside></div>`;
  if(ST.v=='rel')setTimeout(relTick);return`<div style="--fs:${cfgs().fs||17}px">${h}</div>`};
 window.EST={
  avances(){const S=estado(),o={};for(const t of Object.keys(TIT)){const v=teoTema(t,S);if(v>0)o[t]=v}return o},
