@@ -144,3 +144,13 @@ html body .tile.has.good,html body .tile.has.mid,html body .tile.has.bad{box-sha
 html body .tile.has.good::after,html body .tile.has.mid::after,html body .tile.has.bad::after{content:'';position:absolute;left:8px;bottom:9px;width:9px;height:9px;border-radius:50%;background:var(--good)}
 html body .tile.has.mid::after{background:#e0a91f}html body .tile.has.bad::after{background:var(--bad)}
 html body .tile.has.good .tof,html body .tile.has.mid .tof,html body .tile.has.bad .tof{padding-left:14px}
+/* acierto: flechita en gris en vez del punto de color */
+html body .tile.has.good::after,html body .tile.has.mid::after,html body .tile.has.bad::after{display:none}
+html body .tile.has.good .tof,html body .tile.has.mid .tof,html body .tile.has.bad .tof{padding-left:0}
+.tile .tnd{position:absolute;left:7px;bottom:6px;font-size:12px;font-weight:800;color:var(--ink);line-height:1}
+.tile:has(.tnd) .tof{padding-left:14px}
+.legend .lgt{width:auto!important;height:auto!important;background:none!important;font-weight:800;color:var(--ink);margin-right:4px}
+html body .tile .ck2{display:none}
+.leyl .lgv{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--goodbg);border:1px solid color-mix(in srgb,var(--good) 45%,var(--bd));vertical-align:-2px;margin:0 2px}
+html body .tile .tnd{bottom:8px;left:8px;font-size:12.5px}
+html body .tile:has(.tnd) .tof{padding-left:15px!important}
