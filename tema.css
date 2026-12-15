@@ -178,3 +178,7 @@ html body .bqtit{display:block;width:100%;border-bottom:2px solid color-mix(in s
 html body .bqbox{margin-top:14px}
 /* líneas de bloque en el verde de «teoría leída» */
 html body .tgrp>small,html body .bqtit{border-bottom:2px solid var(--ac)}
+/* (corrección) líneas de bloque otra vez en gris */
+html body .tgrp>small,html body .bqtit{border-bottom:2px solid color-mix(in srgb,var(--ink) 18%,var(--bd))}
+/* verde de los números de nota y acierto del Panel = verde de «teoría leída» */
+html body .kpi .good{color:var(--ac)}
