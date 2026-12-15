@@ -156,3 +156,4 @@ html body .tile .tnd{bottom:8px;left:8px;font-size:12.5px}
 html body .tile:has(.tnd) .tof{padding-left:15px!important}
 html body .tile .tnd{font-size:10px;bottom:9px}.legend .lgt{font-size:10px}
 html body .tile .tnd{bottom:11px}
+html body .tile .tnd.baj,html body .legend .lgt.baj{color:var(--bad)}
