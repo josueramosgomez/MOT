@@ -169,3 +169,10 @@ html body .tgrp>small{border-bottom:2px solid color-mix(in srgb,var(--ink) 18%,v
 .topx{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--bad);border:1.5px solid var(--bad);border-radius:5px;padding:0 4px;line-height:1.45;transform:rotate(-4deg)}
 .tile .topx{position:absolute;top:7px;right:7px}
 .tsh .topx{margin-left:2px}.tsel.on .topx{color:#fecaca;border-color:#fecaca}
+/* rojo, amarillo y verde claros para las notas */
+:root{--good:#16a34a;--mid:#ca8a04;--bad:#dc2626;--goodbg:#ecf8f0;--midbg:#fdf6dc;--badbg:#fdeeee}
+@media (prefers-color-scheme:dark){:root{--good:#4ade80;--mid:#facc15;--bad:#f87171}}
+/* selección de temas del test: sin puntos de color; línea bajo el nombre del bloque */
+html body .bqtit:before{display:none}
+html body .bqtit{display:block;width:100%;border-bottom:2px solid color-mix(in srgb,var(--ink) 18%,var(--bd));padding-bottom:7px;margin-bottom:12px;color:var(--ink)}
+html body .bqbox{margin-top:14px}

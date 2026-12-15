@@ -96,8 +96,8 @@ function aStats(){const h=histPreg(),tabla=[],bl={};
  for(const[b,d]of Object.entries(Z.config.bloques))bl[b]={bloque:b,nombre:d.nombre,n:0,vistas:0,ac:0,fa:0};
  for(const[t,b]of Object.entries(Z.mapa).sort((x,y)=>cmp(x[0],y[0]))){let ac=0,fa=0,vistas=0;const ps=Z.pregs.filter(p=>p.tema==t);
   for(const p of ps){const x=h[p.id];if(x){ac+=x.aciertos;fa+=x.fallos;vistas++}}
-  tabla.push({tema:t,bloque:b,n:ps.length,vistas,ac,fa,pct:ac+fa?Math.round(100*ac/(ac+fa)):null});const r=bl[b];r.n+=ps.length;r.vistas+=vistas;r.ac+=ac;r.fa+=fa}
- for(const r of Object.values(bl))r.pct=r.ac+r.fa?Math.round(100*r.ac/(r.ac+r.fa)):null;
+  tabla.push({tema:t,bloque:b,n:ps.length,vistas,ac,fa,pct:ac+fa?Math.round(100*ac/(ac+fa)):null,nt:ac+fa?Math.round(100*Math.max(0,ac-fa*Z.config.examen.penalizacion_por_error)/(ac+fa)):null});const r=bl[b];r.n+=ps.length;r.vistas+=vistas;r.ac+=ac;r.fa+=fa}
+ for(const r of Object.values(bl)){r.pct=r.ac+r.fa?Math.round(100*r.ac/(r.ac+r.fa)):null;r.nt=r.ac+r.fa?Math.round(100*Math.max(0,r.ac-r.fa*Z.config.examen.penalizacion_por_error)/(r.ac+r.fa)):null}
  const ses=aSesiones(),dias=new Set(ses.map(s=>s.fecha.slice(0,10))),f=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
  let racha=0,d=new Date();if(!dias.has(f(d)))d=new Date(d-864e5);while(dias.has(f(d))){racha++;d=new Date(d-864e5)}
  const tests=ses.filter(s=>!s.reto),tot=ses.reduce((a,s)=>a+s.n,0),tac=ses.reduce((a,s)=>a+s.aciertos,0),ul=tests.slice(-5).map(s=>s.nota),hv=Object.values(h);
