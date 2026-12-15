@@ -176,3 +176,5 @@ html body .tgrp>small{border-bottom:2px solid color-mix(in srgb,var(--ink) 18%,v
 html body .bqtit:before{display:none}
 html body .bqtit{display:block;width:100%;border-bottom:2px solid color-mix(in srgb,var(--ink) 18%,var(--bd));padding-bottom:7px;margin-bottom:12px;color:var(--ink)}
 html body .bqbox{margin-top:14px}
+/* líneas de bloque en el verde de «teoría leída» */
+html body .tgrp>small,html body .bqtit{border-bottom:2px solid var(--ac)}
