@@ -133,3 +133,9 @@ html body .navgrid button{border-radius:8px}
 .tile .tof{margin-top:auto;font-size:9.5px;font-weight:600;color:var(--mut);letter-spacing:0;white-space:nowrap}
 @media(max-width:600px){.tile .tof{font-size:8.5px}}
 .tile .tt{-webkit-line-clamp:3}
+/* temas leídos enteros: fondo verde claro (mapa y selección de test); sin barra de avance arriba */
+html body .tile .sbar{display:none}
+html body .tile.tl2.lei{background:var(--goodbg);border-color:color-mix(in srgb,var(--good) 35%,var(--bd))}
+html body .tile.lei .ck2{color:var(--good);font-size:12px;font-weight:800}
+html body .tsel.leido:not(.on){background:var(--goodbg);border-color:color-mix(in srgb,var(--good) 35%,var(--bd))}
+html body .tsel.leido:not(.on) .tsr.ok{background:#fff}
