@@ -144,7 +144,14 @@ async function sync(){if(!tok){if(!Z.set.clientId)throw Err('Falta el ID de clie
   const U=Z.set.up??={};for(const[n,t]of[[mio,JSON.stringify(Z.mine)],['rev-'+Z.set.dev+'.json',JSON.stringify(Z.rev)]])if(U[n]!=hsh(t)||!lst.some(f=>f.name==n))await subir(fid,n,t,lst);
   Z.dirty={};Z.set.ultSync=Date.now();await recargar();await guardar0();return baja.length}
  catch(e){if(/Drive 401/.test(e.message))ponTok(null);throw e}}
-async function importar(files){const m=[];for(const f of files){const t=await f.text();let j;try{j=JSON.parse(t)}catch{m.push(f.name+': JSON no valido');continue}
+/* .zip: se abren aquí mismo (sin librerías) y se importan sus .json */
+async function deszip(f){const b=new Uint8Array(await f.arrayBuffer()),dv=new DataView(b.buffer),out=[];let e=b.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Err(f.name+': zip no válido');
+ let n=dv.getUint16(e+10,true),o=dv.getUint32(e+16,true);const td=new TextDecoder();
+ for(let k=0;k<n;k++){const met=dv.getUint16(o+10,true),cs=dv.getUint32(o+20,true),nl=dv.getUint16(o+28,true),xl=dv.getUint16(o+30,true),cl=dv.getUint16(o+32,true),lo=dv.getUint32(o+42,true),nom=td.decode(b.subarray(o+46,o+46+nl));o+=46+nl+xl+cl;
+  if(!/\.json$/i.test(nom)||/(^|\/)(__MACOSX|\.)/.test(nom))continue;const ini=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=b.subarray(ini,ini+cs);
+  let dat;if(met===0)dat=raw;else if(met===8)dat=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());else continue;
+  out.push(new File([dat],nom.split('/').pop(),{type:'application/json'}))}return out}
+async function importar(files){const m=[],todos=[];for(const f of files){if(/\.zip$/i.test(f.name)){try{const xs=await deszip(f);todos.push(...xs);m.push(`${f.name}: ${xs.length} archivos dentro`)}catch(e){m.push(e.message)}}else todos.push(f)}files=todos;for(const f of files){const t=await f.text();let j;try{j=JSON.parse(t)}catch{m.push(f.name+': JSON no valido');continue}
  if(j&&!Array.isArray(j)&&(Array.isArray(j.sesiones)||(j.preguntas&&!Array.isArray(j.preguntas)))){const ids=new Set(Z.mine.sesiones.map(s=>s.id));
   for(const s of j.sesiones||[]){s.id=s.id||'old-'+s.fecha+'|'+s.tipo;if(!ids.has(s.id)){ids.add(s.id);Z.mine.sesiones.push(s)}}
   for(const[id,v]of Object.entries(j.preguntas||{}))Z.mine.base[id]=v;m.push(f.name+': historial importado')}
@@ -163,8 +170,8 @@ window.vSync=()=>`<h1>Sincronizar</h1><p class="sub">Banco e historial compartid
 <div class="row mt"><button class="btn pri" onclick="QZ.sync()">Conectar y sincronizar</button></div>
 <p class="sub mt" id="qzm" style="white-space:pre-wrap;margin-bottom:0">${esc(Z.msg||'')}</p></div>
 <div class="card"><h2>Importar archivos</h2>
-<p class="sub" style="margin-bottom:10px">Ficheros del banco (.json), config.json e historial.json de la versión de Windows. Puedes elegir varios a la vez.</p>
-<input type="file" multiple accept=".json,application/json" onchange="QZ.imp(this.files)">
+<p class="sub" style="margin-bottom:10px">Ficheros del banco (.json) o un .zip con ellos (por ejemplo Bancos_v2_parte_1.zip), config.json e historial.json de la versión de Windows. Puedes elegir varios a la vez.</p>
+<input type="file" multiple accept=".json,application/json,.zip,application/zip" onchange="QZ.imp(this.files)">
 <p class="sub mt" style="margin-bottom:0">Banco local: ${Object.keys(Z.banco).length} archivos, ${Z.pregs.length} preguntas · Estudio: ${Object.keys(Z.est).length} archivos · Intentos: ${sesionesTodas().length} · Dispositivo: ${Z.set.dev}</p></div></div>
 <div class="card mt" style="border:2px solid #dc262655"><h2>🧹 Empezar de cero</h2>
 <p class="sub" style="margin-bottom:10px">Borra lo que marques en este dispositivo y, al sincronizar, también en Drive y en tus otros dispositivos. Después importa los archivos nuevos. <b>No se puede deshacer.</b></p>
