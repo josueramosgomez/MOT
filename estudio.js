@@ -96,6 +96,7 @@ p.t{margin:.75em 0;line-height:1.65}
 .pd{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:800;margin-right:3px;border:2px solid var(--bd);color:var(--mut)}
 .pd.ok{background:var(--good);border-color:var(--good);color:#fff}.pd.mid{border-color:#d97706;color:#d97706}
 /* ruta del tema */
+.mith{display:flex;align-items:center;gap:10px;margin:22px 0 10px -34px;padding:8px 0 6px;position:relative;z-index:1;background:var(--bg);border-bottom:2px solid var(--bd);font-size:14px}.mith span{color:var(--mut);font-size:12.5px}.mith .pill{color:inherit}
 .ruta{position:relative;padding-left:34px}.ruta:before{content:'';position:absolute;left:14px;top:10px;bottom:10px;width:3px;background:var(--bd);border-radius:3px}
 .ruta .card{position:relative}.ruta .nd{position:absolute;left:-31px;top:18px;width:28px;height:28px;border-radius:50%;background:var(--card);border:3px solid var(--bd);display:grid;place-items:center;font-weight:800;font-size:13px}
 .ruta .nd.ok{background:var(--good);border-color:var(--good);color:#fff}.ruta .nd.mid{border-color:#d97706;color:#d97706}
@@ -279,7 +280,7 @@ function home(){katexOn();const T=temario(),S0=estado(),{due,nw}=pendientes(S0),
 </div>
 ${T.length?BLQS.map(([bk,bn])=>{const ts=T.filter(t=>BLQ(t.tema)==bk);if(!ts.length)return'';const col=(typeof BC!='undefined'?BC:{})[bk]||'#64748b',lei=ts.filter(t=>resT(t,S0).teo>=1).length;
  return`<details class=bqst style="--c:${col}" ${ST.cerr?.[bk]?'':'open'} ontoggle="EST.bqTog('${bk}',this.open)"><summary><span class=bqd></span><b>${esc(bn)}</b><small>${ts.length} ${ts.length==1?'tema':'temas'} en la app · ${lei} leídos</small></summary>${ts.map(t=>{const r=resT(t,S0);
- return`<div class=card><div class=row><b style="font-size:1.05em">${esc(t.tema)}</b><span>${esc(t.titulo)}</span><span class=sp></span><span class="pill ${r.teo>=1?'gn':'vi'}">${t.partes.filter(p=>teoP(p,S0)>=1).length}/${t.partes.length} partes leídas</span></div>
+ return`<div class=card><div class=row><b style="font-size:1.05em">${esc(t.tema)}</b><span>${esc(t.titulo)}</span><span class=sp></span>${MIT(t)?[0,1].map(i=>`<span class="pill ${teoMit(t.tema,i,S0)>=.999?'gn':''}" title="Apartados ${i?Math.ceil(t.partes.length/2)+1+'–'+t.partes.length:'1–'+Math.ceil(t.partes.length/2)}">Parte ${i+1} de 2 · ${teoMit(t.tema,i,S0)>=.999?'✓':Math.round(100*teoMit(t.tema,i,S0))+'%'}</span>`).join(''):''}<span class="pill ${r.teo>=1?'gn':'vi'}">${t.partes.filter(p=>teoP(p,S0)>=1).length}/${t.partes.length} apartados leídos</span></div>
  <div style="margin:10px 0 2px">${t.partes.map((p,i)=>`<span class="pd ${estP(p,S0)}" title="${esc(p.titulo)}">${estP(p,S0)=='ok'?'✓':i+1}</span>`).join('')}</div>${linea(r)}
  <div class=row style="margin-top:10px"><button class="btn pri" onclick="EST.tema('${t.tema}')">Abrir tema</button><button class=btn onclick="EST.chuleta('${t.tema}')">📋 Chuleta</button><button class=btn onclick="EST.todo('${t.tema}')">🔁 Repasar todo</button></div></div>`}).join('')}</details>`}).join('')
  :'<div class=card><b>Aún no hay temas de estudio.</b><p class=sub>Importa los archivos de estudio (.json) desde «Sincronizar».</p></div>'}
@@ -301,8 +302,8 @@ function vTema(){katexOn();const t=tema(ST.t);if(!t)return home();const S0=estad
   <button style="--c:#0d9488" onclick="EST.pra('${t.tema}')"><b>🧠 Práctica interactiva</b><small>Recuerda, tarjetas y reto. Cada parte cuenta al completarla entera.</small></button></div>
   <div class=row>${resT(t,S0).teo<1?`<button class=btn onclick="EST.leido('${t.tema}')">✓ Marcar tema como leído</button>`:''}${resT(t,S0).teo>0?`<button class=btn onclick="EST.borraL('${t.tema}')">↺ Borrar avance de lectura</button>`:''}<span class=sp></span><button class=btn onclick="EST.chuleta('${t.tema}')">📋 Chuleta</button><button class=btn onclick="EST.todo('${t.tema}')">🔁 Repasar todas las tarjetas</button></div>
   <p class=sub style="margin:8px 0 0;font-size:12px">«Marcar como leído» es para cuando lo lees en papel. «Borrar avance» solo quita la lectura; la práctica no se toca.</p></div>
- <div class=ruta>${t.partes.map((p,i)=>{const e=estP(p,S0),rr=S0.reto[t.tema+':'+p.id]||{},ok=Object.values(rr).filter(Boolean).length,n=Object.keys(rr).length,tp=teoP(p,S0),pp=pracP(p,S0),cal=pp.n?pp.ok/pp.n:null;
-  return`<div class=card><span class="nd ${e}">${e=='ok'?'✓':i+1}</span><div class=row><b>${esc(p.titulo)}</b>${p.estrella?'<span class=star>★</span>':''}</div>
+ <div class=ruta>${t.partes.map((p,i)=>{const H=Math.ceil(t.partes.length/2),cab=MIT(t)&&(i==0||i==H)?(k=>`<div class=mith><b>Parte ${k+1} de 2</b><span>apartados ${k?H+1+'–'+t.partes.length:'1–'+H}</span><span class=sp></span><span class="pill ${teoMit(t.tema,k,S0)>=.999?'gn':''}">${teoMit(t.tema,k,S0)>=.999?'✓ leída':Math.round(100*teoMit(t.tema,k,S0))+' % leída'}</span></div>`)(i<H?0:1):'',e=estP(p,S0),rr=S0.reto[t.tema+':'+p.id]||{},ok=Object.values(rr).filter(Boolean).length,n=Object.keys(rr).length,tp=teoP(p,S0),pp=pracP(p,S0),cal=pp.n?pp.ok/pp.n:null;
+  return`${cab}<div class=card><span class="nd ${e}">${e=='ok'?'✓':i+1}</span><div class=row><b>${esc(p.titulo)}</b>${p.estrella?'<span class=star>★</span>':''}</div>
   <div style="margin:6px 0">${p.examen?`<span class="pill am">📝 ${p.examen} de ${tot} preguntas de examen</span>`:''}${p.pagina.length?`<span class=pill>pág. ${p.pagina.join('–')}</span>`:''}<span class=pill>${p.pildoras.length} píldoras</span>${n?`<span class="pill ${ok==n?'gn':''}">🏆 reto ${ok}/${n}</span>`:''}</div>
   ${p.paraque?`<div style="color:var(--mut);font-size:.92em">${rt(p.paraque)}</div>`:''}
   <div class=tpr><span>📖</span><div class=bar style="flex:1"><i style="width:${100*tp}%;background:var(--th,#0f766e)"></i></div><b>${tp>=1?'leída':Math.round(100*tp)+'%'}</b><span class=sep></span>${anillo(pp.done,cal,26,pp.done?'Práctica completada':'Práctica pendiente')}<small>${pp.done?'práctica hecha':'práctica pendiente'}${cal==null?'':` · <span style="color:${colCal(cal)};font-weight:700">${Math.round(100*cal)}%</span>`}</small></div>
@@ -468,9 +469,15 @@ function continuar(){const u=ultimo();if(!temario().length)return'';
  return`<button class="btn pri bigbtn" style="width:100%;margin-top:10px;text-align:left" onclick="EST.continuar()">▶ Continuar estudio <small style="font-weight:500;opacity:.9">· ${esc(u.t)} · apartado ${i+1}/${T.partes.length}: ${esc(plain(P.titulo))}${u.m=='pra'?' · 🧠 práctica':` · 📖 píldora ${Math.min(k,P.pildoras.length-1)+1}/${P.pildoras.length}`}</small></button>`}
 /* Ritmo de lectura: temas pendientes repartidos entre los días de estudio que quedan hasta la fecha límite */
 const listo=(t,S)=>teoTema(t,S)>=.999;
-function ritmo(){const pc=pcfg(),h0=hoy0(),S0=estado(h0),S=estado(),hoy=ymd(h0),todos=Object.keys(TIT);
+/* Los temas comunes (COM) son el doble de largos: se leen en 2 partes (apartados 1ª mitad / 2ª mitad).
+   Solo cambia cómo se cuenta la lectura; el tema, sus preguntas y su historial siguen siendo uno. */
+const MIT=t=>/^COM-/.test(typeof t=='string'?t:t.tema);
+function mitades(T){const n=T.partes.length,h=Math.ceil(n/2);return[T.partes.slice(0,h),T.partes.slice(h)]}
+function teoMit(t,i,S){const T=tema(t);if(!T)return 0;const ps=mitades(T)[i];return ps.length?ps.reduce((a,p)=>a+teoP(p,S),0)/ps.length:1}
+const unidades=()=>Object.keys(TIT).flatMap(t=>MIT(t)?[[t,0],[t,1]]:[[t,-1]]),uListo=([t,i],S)=>i<0?listo(t,S):teoMit(t,i,S)>=.999;
+function ritmo(){const pc=pcfg(),h0=hoy0(),S0=estado(h0),S=estado(),hoy=ymd(h0),todos=unidades();
  const dias=[];for(let d=new Date(hoy+'T12:00');ymd(d)<=pc.fin&&dias.length<400;d.setDate(d.getDate()+1)){const k=ymd(d);if(diaOn(k,S.dov))dias.push(k)}
- const hoyOn=dias[0]==hoy,D=dias.length,P0=todos.filter(t=>!listo(t,S0)).length,P=todos.filter(t=>!listo(t,S)).length,
+ const hoyOn=dias[0]==hoy,D=dias.length,P0=todos.filter(u=>!uListo(u,S0)).length,P=todos.filter(u=>!uListo(u,S)).length,
   leidosHoy=Math.max(0,P0-P),cuota=hoyOn&&D?Math.ceil(P0/D):0,pendHoy=Math.max(0,cuota-leidosHoy),
   resto=hoyOn?D-1:D,diario=P==0?0:resto>0?Math.ceil(Math.max(0,P-pendHoy)/resto):P;
  return{fin:pc.fin,D,hoyOn,P0,P,total:todos.length,leidosHoy,cuota,pendHoy,diario,fest:FEST[hoy]}}
@@ -492,7 +499,7 @@ function ventana(){const r=ritmo();
   <div class=hero2 style="margin:12px 0 6px">
    ${big('📖','Temas pendientes de leer hoy',r.hoyOn?(r.pendHoy?r.pendHoy:'✓'):'—',r.hoyOn?(r.pendHoy?`te tocaban ${r.cuota} · llevas ${r.leidosHoy} hoy`:`¡hecho! llevas ${r.leidosHoy} hoy${r.leidosHoy>r.cuota?' · lo de más aligera los próximos días':''}`):(r.fest?esc(r.fest):'hoy no es día de estudio')+(r.leidosHoy?` · llevas ${r.leidosHoy} adelantados`:''),'var(--th,#0f766e)')}
    ${big('📅','Temas al día',r.P?r.diario:'🎉',r.P?`para los ${r.hoyOn?r.D-1:r.D} días de estudio que quedan`:'¡todos leídos!','#0d9488')}
-   ${big('✅','Temas leídos',`${r.total-r.P}<small style="font-size:14px;color:var(--mut)"> / ${r.total}</small>`,`quedan ${r.P} por leer`,'#16a34a')}
+   ${big('✅','Temas leídos',`${r.total-r.P}<small style="font-size:14px;color:var(--mut)"> / ${r.total}</small>`,`quedan ${r.P} por leer · cada tema común cuenta como 2 partes`,'#16a34a')}
   </div><p class=sub style="margin:4px 0 0">Cuenta como leído un tema cuando has leído toda su teoría en la app. Por defecto no se estudia en fines de semana ni festivos de Madrid; cámbialo en el calendario.</p>
   ${calendario(r)}</div>`}
 
@@ -573,6 +580,7 @@ const IA_API={
   SEC[k]={src:q,ctx:`${o.tema} · pregunta del test${o.oficial?' · 🏛️ '+o.oficial:''}`,test:C.join('\n'),chips:antes?[['💡 Dame una pista','Dame una pista para razonarla, sin decirme la respuesta.'],['📖 ¿Qué me están preguntando?','Explícame qué me pregunta el enunciado y los conceptos que necesito, sin decirme la respuesta.']]:[['✔ ¿Por qué es esa la correcta?','¿Por qué la correcta es la correcta?'+(o.marca!=null&&o.marca!=o.cor?' ¿Y por qué la mía está mal?':'')],['🔎 Explícame cada opción','Explícame cada opción: por qué es verdadera o falsa.'],['🧠 Un truco para recordarlo','Dame un truco corto para no fallar esto en el examen.']]};
   if(!IA.chats[k])IA.chats[k]={ctx:SEC[k].test,msgs:[]};IA.k=k;iaPanel();setTimeout(()=>document.getElementById('iain')?.focus(),50)},
  arbTog(bk,o){ARB_AB[bk]=o},
+ mit(t){if(!MIT(t)||!tema(t))return null;const S=estado();return[0,1].filter(i=>teoMit(t,i,S)>=.999).length},
  tit(t){return(tema(t)&&tema(t).titulo)||TIT[t]||''},
  iaRapida(x){const k=IA.k;if(!k||IA.busy)return;IA.chats[k].msgs.push({r:'u',x});iaPide(k)},
  iaCierra(){IA.k=null;iaPanel()},

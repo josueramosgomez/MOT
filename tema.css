@@ -188,3 +188,5 @@ html body .kpi .kv .good,html body .kpi .kv .mid,html body .kpi .kv .bad{color:v
 html body .prow .bq:before,html body .arbq>summary:before,html body .bqst>summary:before,html body .tgrp>small:before,html body .bqtit:before{display:none!important}
 html body .bqst>summary .bqd,html body .bqst .bqd{display:none}
 html body .arbq li.yo>a{background:var(--ink)}
+
+.tile .tmed{font-size:9px;font-weight:700;color:var(--ac);background:var(--acbg);border-radius:5px;padding:0 4px;align-self:flex-start}
