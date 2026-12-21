@@ -190,3 +190,5 @@ html body .bqst>summary .bqd,html body .bqst .bqd{display:none}
 html body .arbq li.yo>a{background:var(--ink)}
 
 .tile .tmed{font-size:9px;font-weight:700;color:var(--ac);background:var(--acbg);border-radius:5px;padding:0 4px;align-self:flex-start}
+
+.tile .tpar{font-size:10px;font-weight:700;color:var(--mut);margin-left:4px;letter-spacing:0}

@@ -580,6 +580,7 @@ const IA_API={
   SEC[k]={src:q,ctx:`${o.tema} · pregunta del test${o.oficial?' · 🏛️ '+o.oficial:''}`,test:C.join('\n'),chips:antes?[['💡 Dame una pista','Dame una pista para razonarla, sin decirme la respuesta.'],['📖 ¿Qué me están preguntando?','Explícame qué me pregunta el enunciado y los conceptos que necesito, sin decirme la respuesta.']]:[['✔ ¿Por qué es esa la correcta?','¿Por qué la correcta es la correcta?'+(o.marca!=null&&o.marca!=o.cor?' ¿Y por qué la mía está mal?':'')],['🔎 Explícame cada opción','Explícame cada opción: por qué es verdadera o falsa.'],['🧠 Un truco para recordarlo','Dame un truco corto para no fallar esto en el examen.']]};
   if(!IA.chats[k])IA.chats[k]={ctx:SEC[k].test,msgs:[]};IA.k=k;iaPanel();setTimeout(()=>document.getElementById('iain')?.focus(),50)},
  arbTog(bk,o){ARB_AB[bk]=o},
+ mitL(t){if(!MIT(t)||!tema(t))return null;const S=estado();return[0,1].map(i=>teoMit(t,i,S)>=.999)},
  mit(t){if(!MIT(t)||!tema(t))return null;const S=estado();return[0,1].filter(i=>teoMit(t,i,S)>=.999).length},
  tit(t){return(tema(t)&&tema(t).titulo)||TIT[t]||''},
  iaRapida(x){const k=IA.k;if(!k||IA.busy)return;IA.chats[k].msgs.push({r:'u',x});iaPide(k)},
