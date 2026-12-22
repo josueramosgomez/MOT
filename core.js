@@ -140,6 +140,13 @@ async function sync(){if(!tok){if(!Z.set.clientId)throw Err('Falta el ID de clie
   for(const f of lst){const n=f.name;if(!Z.dirty[n]&&((Z.borr['*bancos']&&n.startsWith('banco-'))||(Z.borr['*estudio']&&n.startsWith('est-'))||(Z.borr['*tests']&&/^hist-.*\.json$/.test(n)&&n!=mio)||(Z.borr['*progreso']&&/^rev-.*\.json$/.test(n)&&n!='rev-'+Z.set.dev+'.json')))Z.borr[n]=1}
   for(const f of lst.filter(f=>Z.borr[f.name]))await dapi(`${D}/${f.id}`,{method:'DELETE',raw:1});
   lst=lst.filter(f=>!Z.borr[f.name]);
+  /* archivos con el mismo nombre repetidos en Drive: se deja uno (en bancos, el que trae más ✔/✘; si empatan, el más reciente) y se borran los demás */
+  {const G={};for(const f of lst)(G[f.name]??=[]).push(f);
+   for(const[n,fs]of Object.entries(G)){if(fs.length<2)continue;let keep=fs[0];
+    if(!Z.dirty[n]){const sc=[];for(const f of fs){let s=0;if(n.startsWith('banco-')){try{s=(JSON.parse(await(await dapi(`${D}/${f.id}?alt=media`,{raw:1})).text()).preguntas||[]).filter(q=>V2(q.explicacion)).length}catch(e){s=-1}}sc.push({f,s,m:f.modifiedTime||''})}
+     sc.sort((a,b)=>b.s-a.s||(b.m>a.m?1:b.m<a.m?-1:0));keep=sc[0].f}
+    for(const f of fs)if(f!==keep)await dapi(`${D}/${f.id}`,{method:'DELETE',raw:1});
+    Z.dupDrive=(Z.dupDrive||0)+fs.length-1;lst=lst.filter(f=>f.name!==n||f===keep);delete V[n]}}
   const enDrive=new Set(lst.filter(f=>!Z.borr[f.name]).map(f=>f.name));Z.borr={};
   for(const n of Object.keys(Z.est))if(!enDrive.has('est-'+n)&&!Z.dirty['est-'+n])delete Z.est[n];
   for(const n of Object.keys(Z.banco))if(!enDrive.has('banco-'+n)&&!Z.dirty['banco-'+n])delete Z.banco[n];
