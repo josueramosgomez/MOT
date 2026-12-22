@@ -36,9 +36,12 @@ async function recargar(){const pr=[],av=[],vistas={},mapa={};DUPS=new Set();
     if(vistas[id]){const j=pr.findIndex(x=>x.id===id),nueva=/^\s*✔/.test(p.explicacion||''),vieja=j>=0&&/^\s*✔/.test(pr[j].explicacion||'');
      if(j>=0&&nueva&&!vieja){av.push(`${vistas[id]}: sustituida por ${donde}, que trae la explicación por opción`);pr.splice(j,1);DUPS.add(vistas[id].split(' #')[0])}
      else{av.push(`${donde}: duplicada de ${vistas[id]} (se ignora)`);DUPS.add(f);continue}}vistas[id]=donde;
-    pr.push({id,tema,bloque:mapa[tema],pagina:p.pagina,enunciado:String(p.enunciado).trim(),opciones:ops.map(o=>String(o).trim()),correcta:cor,explicacion:p.explicacion||'',oficial:p.oficial?String(p.oficial):'',nota:p.nota?String(p.nota):'',img:typeof p.img=='string'&&p.img.startsWith('data:image/')?p.img:''})
+    pr.push({src:f,id,tema,bloque:mapa[tema],pagina:p.pagina,enunciado:String(p.enunciado).trim(),opciones:ops.map(o=>String(o).trim()),correcta:cor,explicacion:p.explicacion||'',oficial:p.oficial?String(p.oficial):'',nota:p.nota?String(p.nota):'',img:typeof p.img=='string'&&p.img.startsWith('data:image/')?p.img:''})
    }catch(e){av.push(`${donde}: ${e.message}`)}}}
- Z.pregs=pr;Z.avisos=av;Z.mapa=mapa}
+ Z.pregs=pr;Z.avisos=av;Z.mapa=mapa;
+ /* uso de cada archivo de banco: cuántas de sus preguntas se usan y cuántas traen ✔/✘ */
+ const U={};for(const f of Object.keys(Z.banco)){let n=0;try{const d=JSON.parse(Z.banco[f]);n=(Array.isArray(d)?d:d.preguntas||[]).length}catch{}U[f]={n,us:0,v2:0}}
+ for(const q of pr){const u=U[q.src];if(u){u.us++;if(/^\s*✔/.test(q.explicacion))u.v2++}}Z.usoB=U}
 // ---------- historial: unión de los ficheros de todos los dispositivos
 const hists=()=>[Z.mine,...Object.values(Z.otros)];
 const sesionesTodas=()=>{const m=new Map();hists().forEach(h=>(h.sesiones||[]).forEach(s=>m.set(s.id||s.fecha+'|'+s.tipo,s)));return[...m.values()].sort((a,b)=>cmp(a.fecha,b.fecha))};
@@ -175,7 +178,9 @@ window.vSync=()=>`<h1>Sincronizar</h1><p class="sub">Banco e historial compartid
 <div class="row mt"><button class="btn pri" onclick="QZ.sync()">Conectar y sincronizar</button></div>
 <p class="sub mt" id="qzm" style="white-space:pre-wrap;margin-bottom:0">${esc(Z.msg||'')}</p></div>
 ${(()=>{const T={};for(const q of Z.pregs){if(q.oficial)continue;const x=T[q.tema]??={n:0,v:0};x.n++;if(/^\s*✔/.test(q.explicacion))x.v++}const ts=Object.keys(T).sort(),sin=ts.filter(t=>T[t].v<T[t].n*.9);
- return`<div class="card"><h2>Estado de los bancos</h2><p class="sub" style="margin:0 0 6px">${Object.keys(Z.banco).length} archivos de banco · ${ts.length} temas con preguntas · <b>${ts.length-sin.length}</b> con la explicación de cada opción (✔/✘)</p>${sin.length?`<p class="sub" style="margin:0 0 6px">Sin ella (o solo en parte): ${sin.map(t=>`${t} <small>(${T[t].v}/${T[t].n})</small>`).join(', ')}. Importa su banco v2 para tenerla.</p>`:''}${DUPS.size?`<p class="sub" style="margin:0">Archivos con preguntas repetidas en otro archivo (se usa la versión con ✔/✘): ${[...DUPS].sort().map(esc).join(', ')}</p>`:''}</div>`})()}
+ return`<div class="card"><h2>Estado de los bancos</h2><p class="sub" style="margin:0 0 6px">${Object.keys(Z.banco).length} archivos de banco · ${ts.length} temas con preguntas · <b>${ts.length-sin.length}</b> con la explicación de cada opción (✔/✘)</p>${sin.length?`<p class="sub" style="margin:0 0 6px">Sin ella (o solo en parte): ${sin.map(t=>`${t} <small>(${T[t].v}/${T[t].n})</small>`).join(', ')}. Importa su banco v2 para tenerla.</p>`:''}${(()=>{const U=Z.usoB||{},fs=Object.keys(U).sort(),sob=fs.filter(f=>U[f].n&&!U[f].us),vie=fs.filter(f=>U[f].us&&!U[f].v2&&!/OFICIALES/i.test(f));
+ return(sob.length?`<div style="margin-top:12px;padding:12px 14px;background:var(--soft);border-radius:12px"><b>${sob.length} archivo${sob.length>1?'s':''} sobrante${sob.length>1?'s':''}</b><p class="sub" style="margin:4px 0 8px">Todas sus preguntas están repetidas en otro archivo más nuevo, así que no se usa ninguna: ${sob.map(esc).join(', ')}</p><button class="btn pri" onclick="if(confirm('¿Borrar ${sob.length} archivo(s) sobrante(s) de este dispositivo y de Google Drive? Sus preguntas siguen estando en el archivo nuevo y tu historial no se toca.'))QZ.borrarBanco(${esc(JSON.stringify(sob))})">Borrar los sobrantes</button></div>`:'')+
+ (vie.length?`<details style="margin-top:12px"><summary class="sub" style="cursor:pointer">${vie.length} archivo${vie.length>1?'s':''} con preguntas sin explicación por opción (versión antigua)</summary><table class="tbl" style="margin-top:8px">${vie.map(f=>`<tr><td>${esc(f)}</td><td>${U[f].us} preguntas en uso</td><td><button class="btn" style="padding:4px 10px;font-size:12.5px" onclick="if(confirm('¿Borrar ${esc(f)}? Se quitarán sus ${U[f].us} preguntas de la app (y de Drive). Hazlo solo si ya has importado su banco v2.'))QZ.borrarBanco(${esc(JSON.stringify(f))})">Borrar</button></td></tr>`).join('')}</table></details>`:'')})()}</div>`})()}
 <div class="card"><h2>Importar archivos</h2>
 <p class="sub" style="margin-bottom:10px">Ficheros del banco (.json) o un .zip con ellos (por ejemplo Bancos_v2_parte_1.zip), config.json e historial.json de la versión de Windows. Puedes elegir varios a la vez.</p>
 <input type="file" multiple accept=".json,application/json,.zip,application/zip" onchange="QZ.imp(this.files)">
@@ -222,6 +227,7 @@ window.QZ.reset=async que=>{const r={t:Date.now(),que};limpiar(r);
  for(const n of Object.keys(Z.dirty))if((que.bancos&&n.startsWith('banco-'))||(que.estudio&&n.startsWith('est-')))delete Z.dirty[n];
  Z.borr['*bancos']=que.bancos?1:0;Z.borr['*estudio']=que.estudio?1:0;Z.borr['*tests']=que.tests?1:0;Z.borr['*progreso']=que.progreso?1:0;
  Z.set.reset=r;Z.dirty['reset.json']=1;await guardar();await recargar()};
+window.QZ.borrarBanco=async ns=>{for(const n of [].concat(ns)){if(!(n in Z.banco))continue;delete Z.banco[n];delete Z.dirty['banco-'+n];Z.borr['banco-'+n]=1}await guardar();await recargar();if(tok)sync().catch(()=>{});window.render&&window.render()};
 window.QZ.borrarEst=async n=>{if(!(n in Z.est))return;delete Z.est[n];delete Z.dirty['est-'+n];Z.borr['est-'+n]=1;await guardar();if(tok)sync().catch(()=>{})};window.QZ.Z=Z;window.QZ.guardar=guardar;window.QZ.bg=()=>{if(tok)sync().catch(()=>{})};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 })();
