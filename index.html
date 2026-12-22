@@ -177,7 +177,7 @@ function expl(t){let x=String(t||''),tr='';const i=x.search(/Truco:/);if(i>=0){t
   return h+(tr?`<span class="truco">🪄 Truco: ${esc(tr)}</span>`:'')}
 /* explicación por opción: líneas «✔ X. …» / «✘ Y. …» con la letra ORIGINAL; ord[j] = índice original de la opción mostrada j */
 function explOp(t,ord){const x=String(t||'');if(!Array.isArray(ord)||ord.length!=4)return null;const per={},resto=[];
-  for(const ln of x.split(/\n+/)){const m=ln.match(/^\s*([✔✘✓✗])\s*([A-D])[.)]\s*(.*)$/);if(m){const j=ord.indexOf('ABCD'.indexOf(m[2]));if(j>=0&&!per[j]){per[j]=m[3].trim();continue}}if(ln.trim())resto.push(ln.trim())}
+  for(const ln of x.split(/\n+/)){const m=ln.match(/^\s*(.{0,120}?)\s*([✔✘✓✗])\s*([A-D])[.)]\s*(.*)$/);if(m&&!/[✔✘✓✗]/.test(m[1])){const j=ord.indexOf('ABCD'.indexOf(m[3]));if(j>=0&&!per[j]){per[j]=((m[1]?m[1]+' ':'')+m[4]).trim();continue}}if(ln.trim())resto.push(ln.trim())}
   return Object.keys(per).length>=3?{per,resto:resto.join('\n')}:null}
 const oexp=(eo,j,cor)=>eo&&eo.per[j]?`<div class="oexp ${j===cor?'c':'w'}">${j===cor?'✔':'✘'} ${esc(eo.per[j]).replace(/^Ampliaci[oó]n \(ha salido en el examen y no viene en los apuntes\):?\s*/,'<span class="amp">➕ Ampliación</span> ')}</div>`:'';
 const cl=p=>p==null?'':p>=70?'good':p>=50?'mid':'bad';

@@ -1,7 +1,8 @@
 /* Sustituye al servidor app.py: responde a las mismas llamadas /api/* dentro del navegador
    y sincroniza banco + historial con Google Drive. */
 (()=>{
-const LET='ABCD',Z={},SES=new Map(),Err=m=>new Error(m),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* explicación v2: alguna línea «✔ X.» (puede llevar delante «Ampliación (…):») */
+const V2=t=>/(^|\n)[^\n✔]{0,120}✔\s*[A-D][.)]/.test(t||''),LET='ABCD',Z={},SES=new Map(),Err=m=>new Error(m),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CFG0={bloques:{COM:{nombre:"Materias comunes",temas:"COM-01..COM-12",preguntas_examen:25},A:{nombre:"A) Administracion geografica",temas:"ESP-01..ESP-06",preguntas_examen:6},B:{nombre:"B) Geodesia y Geofisica",temas:"ESP-07..ESP-29",preguntas_examen:23},C:{nombre:"C) Geoinformacion / Observacion y Topografia",temas:"ESP-30..ESP-51",preguntas_examen:23},D:{nombre:"D) Cartografia y TIG",temas:"ESP-52..ESP-74",preguntas_examen:23}},examen:{opciones:4,penalizacion_por_error:0.3333333,puntos_maximos:20,puntos_aprobado:10,minutos:180}};
 let tok=null;try{const t=JSON.parse(sessionStorage.getItem('qz_tok')||'null');if(t&&t.exp>Date.now()+6e4)tok=t.v}catch(e){}
 const ponTok=(v,seg)=>{tok=v;try{v?sessionStorage.setItem('qz_tok',JSON.stringify({v,exp:Date.now()+(seg||3500)*1e3})):sessionStorage.removeItem('qz_tok')}catch(e){}};
@@ -33,7 +34,7 @@ async function recargar(){const pr=[],av=[],vistas={},mapa={};DUPS=new Set();
     const cor=normC(p.correcta);if(!mapa[tema])throw Err('tema desconocido '+tema);
     const id=p.id||await idP(tema,p.enunciado);
     /* duplicada (mismo tema y enunciado en dos archivos): se queda la que trae la explicación por opción (✔/✘) */
-    if(vistas[id]){const j=pr.findIndex(x=>x.id===id),nueva=/^\s*✔/.test(p.explicacion||''),vieja=j>=0&&/^\s*✔/.test(pr[j].explicacion||'');
+    if(vistas[id]){const j=pr.findIndex(x=>x.id===id),nueva=V2(p.explicacion),vieja=j>=0&&V2(pr[j].explicacion);
      if(j>=0&&nueva&&!vieja){av.push(`${vistas[id]}: sustituida por ${donde}, que trae la explicación por opción`);pr.splice(j,1);DUPS.add(vistas[id].split(' #')[0])}
      else{av.push(`${donde}: duplicada de ${vistas[id]} (se ignora)`);DUPS.add(f);continue}}vistas[id]=donde;
     pr.push({src:f,id,tema,bloque:mapa[tema],pagina:p.pagina,enunciado:String(p.enunciado).trim(),opciones:ops.map(o=>String(o).trim()),correcta:cor,explicacion:p.explicacion||'',oficial:p.oficial?String(p.oficial):'',nota:p.nota?String(p.nota):'',img:typeof p.img=='string'&&p.img.startsWith('data:image/')?p.img:''})
@@ -41,7 +42,7 @@ async function recargar(){const pr=[],av=[],vistas={},mapa={};DUPS=new Set();
  Z.pregs=pr;Z.avisos=av;Z.mapa=mapa;
  /* uso de cada archivo de banco: cuántas de sus preguntas se usan y cuántas traen ✔/✘ */
  const U={};for(const f of Object.keys(Z.banco)){let n=0;try{const d=JSON.parse(Z.banco[f]);n=(Array.isArray(d)?d:d.preguntas||[]).length}catch{}U[f]={n,us:0,v2:0}}
- for(const q of pr){const u=U[q.src];if(u){u.us++;if(/^\s*✔/.test(q.explicacion))u.v2++}}Z.usoB=U}
+ for(const q of pr){const u=U[q.src];if(u){u.us++;if(V2(q.explicacion))u.v2++}}Z.usoB=U}
 // ---------- historial: unión de los ficheros de todos los dispositivos
 const hists=()=>[Z.mine,...Object.values(Z.otros)];
 const sesionesTodas=()=>{const m=new Map();hists().forEach(h=>(h.sesiones||[]).forEach(s=>m.set(s.id||s.fecha+'|'+s.tipo,s)));return[...m.values()].sort((a,b)=>cmp(a.fecha,b.fecha))};
@@ -177,8 +178,8 @@ window.vSync=()=>`<h1>Sincronizar</h1><p class="sub">Banco e historial compartid
 <p class="sub" id="qzid" style="margin:6px 0 0;font-size:12px;word-break:break-all">ID guardado (${(Z.set.clientId||'').length} caracteres): ${esc(Z.set.clientId||'ninguno')}</p>
 <div class="row mt"><button class="btn pri" onclick="QZ.sync()">Conectar y sincronizar</button></div>
 <p class="sub mt" id="qzm" style="white-space:pre-wrap;margin-bottom:0">${esc(Z.msg||'')}</p></div>
-${(()=>{const T={};for(const q of Z.pregs){if(q.oficial)continue;const x=T[q.tema]??={n:0,v:0};x.n++;if(/^\s*✔/.test(q.explicacion))x.v++}const ts=Object.keys(T).sort(),sin=ts.filter(t=>T[t].v<T[t].n*.9);
- return`<div class="card"><h2>Estado de los bancos</h2><p class="sub" style="margin:0 0 6px">${Object.keys(Z.banco).length} archivos de banco · ${ts.length} temas con preguntas · <b>${ts.length-sin.length}</b> con la explicación de cada opción (✔/✘)</p>${sin.length?`<p class="sub" style="margin:0 0 6px">Sin ella (o solo en parte): ${sin.map(t=>`${t} <small>(${T[t].v}/${T[t].n})</small>`).join(', ')}. Importa su banco v2 para tenerla.</p>`:''}${(()=>{const U=Z.usoB||{},fs=Object.keys(U).sort(),sob=fs.filter(f=>U[f].n&&!U[f].us),vie=fs.filter(f=>U[f].us&&!U[f].v2&&!/OFICIALES/i.test(f));
+${(()=>{const T={};for(const q of Z.pregs){if(q.oficial)continue;const x=T[q.tema]??={n:0,v:0};x.n++;if(V2(q.explicacion))x.v++}const ts=Object.keys(T).sort(),sin=ts.filter(t=>T[t].v<T[t].n*.9);const vac=Object.keys(Z.mapa||{}).filter(t=>!T[t]).sort();
+ return`<div class="card"><h2>Estado de los bancos</h2><p class="sub" style="margin:0 0 6px">${Object.keys(Z.banco).length} archivos de banco · ${ts.length} temas con preguntas · <b>${ts.length-sin.length}</b> con la explicación de cada opción (✔/✘)</p>${sin.length?`<p class="sub" style="margin:0 0 6px">Sin ella (o solo en parte): ${sin.map(t=>`${t} <small>(${T[t].v}/${T[t].n})</small>`).join(', ')}. Importa su banco v2 para tenerla.</p>`:''}${vac.length?`<p class="sub" style="margin:0 0 6px">Temas sin banco de preguntas (como mucho tienen las de examen): <b>${vac.join(', ')}</b></p>`:''}${(()=>{const U=Z.usoB||{},fs=Object.keys(U).sort(),sob=fs.filter(f=>U[f].n&&!U[f].us),vie=fs.filter(f=>U[f].us&&!U[f].v2&&!/OFICIALES/i.test(f));
  return(sob.length?`<div style="margin-top:12px;padding:12px 14px;background:var(--soft);border-radius:12px"><b>${sob.length} archivo${sob.length>1?'s':''} sobrante${sob.length>1?'s':''}</b><p class="sub" style="margin:4px 0 8px">Todas sus preguntas están repetidas en otro archivo más nuevo, así que no se usa ninguna: ${sob.map(esc).join(', ')}</p><button class="btn pri" onclick="if(confirm('¿Borrar ${sob.length} archivo(s) sobrante(s) de este dispositivo y de Google Drive? Sus preguntas siguen estando en el archivo nuevo y tu historial no se toca.'))QZ.borrarBanco(${esc(JSON.stringify(sob))})">Borrar los sobrantes</button></div>`:'')+
  (vie.length?`<details style="margin-top:12px"><summary class="sub" style="cursor:pointer">${vie.length} archivo${vie.length>1?'s':''} con preguntas sin explicación por opción (versión antigua)</summary><table class="tbl" style="margin-top:8px">${vie.map(f=>`<tr><td>${esc(f)}</td><td>${U[f].us} preguntas en uso</td><td><button class="btn" style="padding:4px 10px;font-size:12.5px" onclick="if(confirm('¿Borrar ${esc(f)}? Se quitarán sus ${U[f].us} preguntas de la app (y de Drive). Hazlo solo si ya has importado su banco v2.'))QZ.borrarBanco(${esc(JSON.stringify(f))})">Borrar</button></td></tr>`).join('')}</table></details>`:'')})()}</div>`})()}
 <div class="card"><h2>Importar archivos</h2>
