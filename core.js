@@ -23,10 +23,12 @@ const idP=async(t,e)=>t+'-'+[...new Uint8Array(await crypto.subtle.digest('SHA-1
 const limpia=v=>String(v||'').replace(/\s+/g,'').replace(/^https?:\/\//i,'').replace(/\/+$/,'');
 const cmp=(a,b)=>a<b?-1:a>b?1:0;
 let DUPS=new Set();
-async function recargar(){const pr=[],av=[],vistas={},mapa={};DUPS=new Set();
+async function recargar(){const pr=[],av=[],vistas={},mapa={},EXP=[];DUPS=new Set();
  for(const[b,d]of Object.entries(Z.config.bloques))for(const t of rango(d.temas))mapa[t]=b;
  for(const f of Object.keys(Z.banco).sort()){let datos;try{datos=JSON.parse(Z.banco[f])}catch(e){av.push(`${f}: JSON no valido (${e.message})`);continue}
   let def={},lista=datos;if(!Array.isArray(datos)){def={...datos};delete def.preguntas;lista=datos.preguntas||[]}
+  /* archivo solo de explicaciones (id + explicacion, sin opciones), p. ej. las de los exámenes oficiales: se aplica después */
+  if(lista.length&&lista.every(q=>q&&q.id&&q.explicacion&&!q.opciones)){EXP.push([f,lista]);continue}
   for(const[k,p0]of lista.entries()){const donde=`${f} #${k+1}`,p={...def,...p0};if(p.activa===false)continue;
    try{const tema=codTema(p.tema),ops=p.opciones;
     if(!ops||ops.length!=4||new Set(ops.map(o=>String(o).trim().toLowerCase().replace(/\s+/g,' '))).size!=4)throw Err('necesita 4 opciones distintas');
@@ -39,9 +41,12 @@ async function recargar(){const pr=[],av=[],vistas={},mapa={};DUPS=new Set();
      else{av.push(`${donde}: duplicada de ${vistas[id]} (se ignora)`);DUPS.add(f);continue}}vistas[id]=donde;
     pr.push({src:f,id,tema,bloque:mapa[tema],pagina:p.pagina,enunciado:String(p.enunciado).trim(),opciones:ops.map(o=>String(o).trim()),correcta:cor,explicacion:p.explicacion||'',oficial:p.oficial?String(p.oficial):'',nota:p.nota?String(p.nota):'',img:typeof p.img=='string'&&p.img.startsWith('data:image/')?p.img:''})
    }catch(e){av.push(`${donde}: ${e.message}`)}}}
+ /* explicaciones sueltas: primero los archivos grandes y después los pequeños (más concretos, p. ej. COM.json del temario 2026), que mandan */
+ const OV={};EXP.sort((a,b)=>b[1].length-a[1].length);const porId=new Map(pr.map(q=>[q.id,q]));
+ for(const[f,l]of EXP){let k=0;for(const e of l){const q=porId.get(e.id);if(!q)continue;if(e.correcta!=null){try{if(normC(e.correcta)!==q.correcta){av.push(`${f}: ${e.id} trae otra respuesta (${e.correcta}); no se aplica`);continue}}catch(x){continue}}q.explicacion=String(e.explicacion);k++}OV[f]=k}
  Z.pregs=pr;Z.avisos=av;Z.mapa=mapa;
  /* uso de cada archivo de banco: cuántas de sus preguntas se usan y cuántas traen ✔/✘ */
- const U={};for(const f of Object.keys(Z.banco)){let n=0;try{const d=JSON.parse(Z.banco[f]);n=(Array.isArray(d)?d:d.preguntas||[]).length}catch{}U[f]={n,us:0,v2:0}}
+ const U={};for(const f of Object.keys(Z.banco)){let n=0;try{const d=JSON.parse(Z.banco[f]);n=(Array.isArray(d)?d:d.preguntas||[]).length}catch{}U[f]={n,us:0,v2:0,ov:OV[f]}}
  for(const q of pr){const u=U[q.src];if(u){u.us++;if(V2(q.explicacion))u.v2++}}Z.usoB=U}
 // ---------- historial: unión de los ficheros de todos los dispositivos
 const hists=()=>[Z.mine,...Object.values(Z.otros)];
@@ -185,8 +190,8 @@ window.vSync=()=>`<h1>Sincronizar</h1><p class="sub">Banco e historial compartid
 <p class="sub" id="qzid" style="margin:6px 0 0;font-size:12px;word-break:break-all">ID guardado (${(Z.set.clientId||'').length} caracteres): ${esc(Z.set.clientId||'ninguno')}</p>
 <div class="row mt"><button class="btn pri" onclick="QZ.sync()">Conectar y sincronizar</button></div>
 <p class="sub mt" id="qzm" style="white-space:pre-wrap;margin-bottom:0">${esc(Z.msg||'')}</p></div>
-${(()=>{const T={};for(const q of Z.pregs){if(q.oficial)continue;const x=T[q.tema]??={n:0,v:0};x.n++;if(V2(q.explicacion))x.v++}const ts=Object.keys(T).sort(),sin=ts.filter(t=>T[t].v<T[t].n);const vac=Object.keys(Z.mapa||{}).filter(t=>!T[t]).sort();
- return`<div class="card"><h2>Estado de los bancos</h2><p class="sub" style="margin:0 0 6px">${Object.keys(Z.banco).length} archivos de banco · ${ts.length} temas con preguntas · <b>${ts.length-sin.length}</b> con la explicación de cada opción (✔/✘)</p>${sin.length?`<p class="sub" style="margin:0 0 6px">Sin ella (o solo en parte): ${sin.map(t=>`${t} <small>(${T[t].v}/${T[t].n})</small>`).join(', ')}. Importa su banco v2 para tenerla.</p>`:''}${vac.length?`<p class="sub" style="margin:0 0 6px">Temas sin banco de preguntas (como mucho tienen las de examen): <b>${vac.join(', ')}</b></p>`:''}${(()=>{const U=Z.usoB||{},fs=Object.keys(U).sort(),sob=fs.filter(f=>U[f].n&&!U[f].us),vie=fs.filter(f=>U[f].us&&!U[f].v2&&!/OFICIALES/i.test(f));
+${(()=>{const T={};for(const q of Z.pregs){if(q.oficial)continue;const x=T[q.tema]??={n:0,v:0};x.n++;if(V2(q.explicacion))x.v++}const ts=Object.keys(T).sort(),sin=ts.filter(t=>T[t].v<T[t].n);const OFq=Z.pregs.filter(q=>q.oficial),OFv=OFq.filter(q=>V2(q.explicacion)).length,OFs=OFq.filter(q=>!String(q.explicacion||'').trim()).length;const vac=Object.keys(Z.mapa||{}).filter(t=>!T[t]).sort();
+ return`<div class="card"><h2>Estado de los bancos</h2><p class="sub" style="margin:0 0 6px">${Object.keys(Z.banco).length} archivos de banco · ${ts.length} temas con preguntas · <b>${ts.length-sin.length}</b> con la explicación de cada opción (✔/✘)</p>${sin.length?`<p class="sub" style="margin:0 0 6px">Sin ella (o solo en parte): ${sin.map(t=>`${t} <small>(${T[t].v}/${T[t].n})</small>`).join(', ')}. Importa su banco v2 para tenerla.</p>`:''}${OFq.length?`<p class="sub" style="margin:0 0 6px">Preguntas de examen oficiales: <b>${OFv}</b> de ${OFq.length} con la explicación de cada opción${OFs?` · ${OFs} sin ninguna explicación`:''}</p>`:''}${vac.length?`<p class="sub" style="margin:0 0 6px">Temas sin banco de preguntas (como mucho tienen las de examen): <b>${vac.join(', ')}</b></p>`:''}${(()=>{const U=Z.usoB||{},fs=Object.keys(U).sort(),sob=fs.filter(f=>U[f].n&&!U[f].us&&U[f].ov==null),vie=fs.filter(f=>U[f].us&&!U[f].v2&&!/OFICIALES/i.test(f)&&U[f].ov==null);
  return(sob.length?`<div style="margin-top:12px;padding:12px 14px;background:var(--soft);border-radius:12px"><b>${sob.length} archivo${sob.length>1?'s':''} sobrante${sob.length>1?'s':''}</b><p class="sub" style="margin:4px 0 8px">Todas sus preguntas están repetidas en otro archivo más nuevo, así que no se usa ninguna: ${sob.map(esc).join(', ')}</p><button class="btn pri" onclick="if(confirm('¿Borrar ${sob.length} archivo(s) sobrante(s) de este dispositivo y de Google Drive? Sus preguntas siguen estando en el archivo nuevo y tu historial no se toca.'))QZ.borrarBanco(${esc(JSON.stringify(sob))})">Borrar los sobrantes</button></div>`:'')+
  (vie.length?`<details style="margin-top:12px"><summary class="sub" style="cursor:pointer">${vie.length} archivo${vie.length>1?'s':''} con preguntas sin explicación por opción (versión antigua)</summary><table class="tbl" style="margin-top:8px">${vie.map(f=>`<tr><td>${esc(f)}</td><td>${U[f].us} preguntas en uso</td><td><button class="btn" style="padding:4px 10px;font-size:12.5px" onclick="if(confirm('¿Borrar ${esc(f)}? Se quitarán sus ${U[f].us} preguntas de la app (y de Drive). Hazlo solo si ya has importado su banco v2.'))QZ.borrarBanco(${esc(JSON.stringify(f))})">Borrar</button></td></tr>`).join('')}</table></details>`:'')})()}</div>`})()}
 <div class="card"><h2>Importar archivos</h2>
